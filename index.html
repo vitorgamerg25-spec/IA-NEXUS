@@ -1592,10 +1592,12 @@
     }
 
     // ====== 7.5 JOGOS & GAME STUDIO ======
-    let gameTab = "creator";
+    let gameTab = "farm";
     let snakeLoop = null;
+    let farmLoop = null;
     function renderGames(main) {
       if (snakeLoop) { clearInterval(snakeLoop); snakeLoop = null; }
+      if (farmLoop) { clearInterval(farmLoop); farmLoop = null; }
       db.createdGames = db.createdGames || [];
       main.innerHTML = `
         <div class="flex flex-wrap justify-between items-center gap-3">
@@ -1604,7 +1606,7 @@
             <p class="text-xs text-[var(--text-secondary)]">Crie jogos jogáveis com IA ou jogue nossos clássicos para passar o tempo.</p>
           </div>
           <div class="flex flex-wrap gap-1 bg-[var(--bg-secondary)] p-1 rounded-xl border text-xs">
-            ${[["creator","✨ Criar Jogo com IA"],["snake","🐍 Snake Neon"],["memory","🧠 Memória"],["ttt","❌⭕ Jogo da Velha"]].map(([id, l]) => `
+            ${[["farm","🌾 Pixel Farm"],["creator","✨ Criar Jogo com IA"],["snake","🐍 Snake Neon"],["memory","🧠 Memória"],["ttt","❌⭕ Jogo da Velha"]].map(([id, l]) => `
               <button onclick="gameTab='${id}';renderPage('games')" class="tab-btn px-3 py-1.5 rounded-lg ${gameTab===id?'active':'text-[var(--text-secondary)]'}">${l}</button>
             `).join("")}
           </div>
@@ -1613,7 +1615,175 @@
       `;
       const body = document.getElementById("games-body");
 
-      if (gameTab === "creator") {
+      if (gameTab === "farm") {
+        db.pixelFarm = db.pixelFarm || {
+          gold: 30, harvested: 0, day: 1, time: 0, rain: false,
+          seed: "trigo", sprinkler: false, scarecrow: false,
+          plots: Array.from({ length: 20 }, () => ({ crop: null, stage: 0, watered: false, golden: false }))
+        };
+        const pf = db.pixelFarm;
+        const SEEDS = {
+          trigo: { name: "Trigo", cost: 5, sell: 14, color: "#eab308", icon: "🌾" },
+          morango: { name: "Morango", cost: 12, sell: 32, color: "#f43f5e", icon: "🍓" },
+          abobora: { name: "Abóbora", cost: 25, sell: 68, color: "#f97316", icon: "🎃" },
+          estrela: { name: "Flor Estelar", cost: 50, sell: 160, color: "#a855f7", icon: "✨" }
+        };
+        body.innerHTML = `
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+            <div class="card p-4 lg:col-span-2 space-y-3 text-center">
+              <div class="flex flex-wrap justify-between items-center gap-2 text-xs font-semibold px-1">
+                <span>🪙 Ouro: <strong id="pf-gold" class="text-amber-400">${pf.gold}</strong></span>
+                <span>🌾 Colheitas: <strong id="pf-harv" class="text-emerald-400">${pf.harvested}</strong></span>
+                <span id="pf-sky">☀️ Dia ${pf.day}</span>
+              </div>
+              <canvas id="pf-canvas" width="400" height="320" style="image-rendering:pixelated;cursor:pointer;" class="mx-auto rounded-xl border max-w-full w-full max-w-[460px]"></canvas>
+              <p class="text-[11px] text-[var(--text-secondary)]">Toque/clique na terra para <strong>Plantar → Regar → Colher</strong>. Plantas vizinhas diferentes podem gerar <strong>Colheita Dourada (3x Ouro)</strong>!</p>
+            </div>
+            <div class="card p-4 space-y-4 h-fit">
+              <div>
+                <h3 class="font-bold text-sm mb-2">🌱 Sementes</h3>
+                <div class="grid grid-cols-2 gap-2">
+                  ${Object.entries(SEEDS).map(([k, s]) => `
+                    <button onclick="db.pixelFarm.seed='${k}';saveDB();renderPage('games')" class="p-2.5 rounded-xl border text-left text-xs ${pf.seed===k?'bg-[var(--accent-soft)] border-[var(--accent)]':'hover:bg-[var(--bg-hover)]'}">
+                      <p class="font-bold">${s.icon} ${s.name}</p>
+                      <p class="text-[10px] text-[var(--text-secondary)]">Custa ${s.cost}🪙 • Vende ${s.sell}🪙</p>
+                    </button>
+                  `).join("")}
+                </div>
+              </div>
+              <div class="pt-3 border-t space-y-2">
+                <h3 class="font-bold text-sm">🏪 Melhorias da Fazenda</h3>
+                <button onclick="buyFarmUpgrade('sprinkler', 80)" class="w-full p-2.5 rounded-xl border text-left text-xs flex justify-between items-center ${pf.sprinkler?'opacity-60 border-emerald-500/40':'hover:bg-[var(--bg-hover)]'}">
+                  <span>💧 Regador Automático<br><span class="text-[10px] text-[var(--text-secondary)]">Rega todas as plantas sozinho</span></span>
+                  <strong class="text-amber-400">${pf.sprinkler ? '✓ Ativo' : '80🪙'}</strong>
+                </button>
+                <button onclick="buyFarmUpgrade('scarecrow', 120)" class="w-full p-2.5 rounded-xl border text-left text-xs flex justify-between items-center ${pf.scarecrow?'opacity-60 border-emerald-500/40':'hover:bg-[var(--bg-hover)]'}">
+                  <span>🧙 Espantalho Mágico<br><span class="text-[10px] text-[var(--text-secondary)]">3x mais chance de Colheita Dourada</span></span>
+                  <strong class="text-amber-400">${pf.scarecrow ? '✓ Ativo' : '120🪙'}</strong>
+                </button>
+              </div>
+            </div>
+          </div>`;
+
+        window.buyFarmUpgrade = (key, cost) => {
+          if (pf[key]) return;
+          if (pf.gold < cost) return showToast("Ouro insuficiente! Colha mais plantas 🌾");
+          pf.gold -= cost; pf[key] = true; saveDB(); showToast("Melhoria comprada! ✨"); renderPage("games");
+        };
+
+        const canvas = document.getElementById("pf-canvas");
+        const ctx = canvas.getContext("2d");
+        const drawFarm = () => {
+          if (!document.getElementById("pf-canvas")) return;
+          const isNight = pf.time >= 14;
+          ctx.fillStyle = isNight ? "#0f172a" : (pf.rain ? "#334155" : "#38bdf8");
+          ctx.fillRect(0, 0, 400, 64);
+          // Sun / Moon pixel
+          ctx.fillStyle = isNight ? "#fef08a" : "#fde047";
+          ctx.fillRect(isNight ? 340 : 28, 14, 24, 24);
+          // Grass background
+          ctx.fillStyle = isNight ? "#14532d" : "#22c55e";
+          ctx.fillRect(0, 64, 400, 256);
+          // Fence pixels
+          ctx.fillStyle = "#92400e";
+          for (let x = 8; x < 400; x += 24) ctx.fillRect(x, 54, 8, 16);
+          ctx.fillRect(0, 60, 400, 4);
+          // Scarecrow pixel art if owned
+          if (pf.scarecrow) {
+            ctx.fillStyle = "#78350f"; ctx.fillRect(364, 34, 6, 30); ctx.fillRect(354, 44, 26, 5);
+            ctx.fillStyle = "#f59e0b"; ctx.fillRect(361, 24, 12, 12);
+          }
+          // 5x4 Plots
+          pf.plots.forEach((p, idx) => {
+            const col = idx % 5, row = Math.floor(idx / 5);
+            const x = 24 + col * 72, y = 80 + row * 58;
+            ctx.fillStyle = p.watered ? "#451a03" : "#78350f";
+            ctx.fillRect(x, y, 60, 46);
+            ctx.strokeStyle = p.golden ? "#fde047" : "#292524";
+            ctx.lineWidth = p.golden ? 3 : 2;
+            ctx.strokeRect(x, y, 60, 46);
+            if (p.crop) {
+              const s = SEEDS[p.crop];
+              if (p.stage === 1) {
+                ctx.fillStyle = "#4ade80";
+                ctx.fillRect(x + 26, y + 26, 8, 12);
+                ctx.fillRect(x + 20, y + 22, 8, 6);
+              } else if (p.stage === 2) {
+                ctx.fillStyle = "#16a34a";
+                ctx.fillRect(x + 24, y + 16, 12, 22);
+                ctx.fillRect(x + 16, y + 20, 28, 8);
+              } else if (p.stage >= 3) {
+                ctx.fillStyle = "#15803d";
+                ctx.fillRect(x + 24, y + 18, 12, 20);
+                ctx.fillStyle = p.golden ? "#fde047" : s.color;
+                ctx.fillRect(x + 16, y + 8, 28, 18);
+                ctx.fillStyle = "#ffffff";
+                ctx.fillRect(x + 20, y + 12, 5, 5);
+              }
+            }
+          });
+          // Rain drops
+          if (pf.rain) {
+            ctx.fillStyle = "rgba(186,230,253,0.7)";
+            for (let i = 0; i < 30; i++) {
+              const rx = (i * 37 + pf.time * 13) % 400;
+              const ry = (i * 29 + pf.time * 23) % 320;
+              ctx.fillRect(rx, ry, 2, 10);
+            }
+          }
+          const skyEl = document.getElementById("pf-sky");
+          if (skyEl) skyEl.textContent = `${pf.rain ? '🌧️ Chuva' : (isNight ? '🌙 Noite' : '☀️ Dia')} • Dia ${pf.day}`;
+          const gEl = document.getElementById("pf-gold"); if (gEl) gEl.textContent = pf.gold;
+          const hEl = document.getElementById("pf-harv"); if (hEl) hEl.textContent = pf.harvested;
+        };
+
+        canvas.onclick = (e) => {
+          const rect = canvas.getBoundingClientRect();
+          const cx = (e.clientX - rect.left) * (400 / rect.width);
+          const cy = (e.clientY - rect.top) * (320 / rect.height);
+          pf.plots.forEach((p, idx) => {
+            const col = idx % 5, row = Math.floor(idx / 5);
+            const x = 24 + col * 72, y = 80 + row * 58;
+            if (cx >= x && cx <= x + 60 && cy >= y && cy <= y + 46) {
+              if (!p.crop) {
+                const s = SEEDS[pf.seed];
+                if (pf.gold < s.cost) return showToast("Ouro insuficiente!");
+                pf.gold -= s.cost;
+                p.crop = pf.seed; p.stage = 1; p.watered = pf.sprinkler || pf.rain; p.golden = false;
+              } else if (p.stage >= 3) {
+                const s = SEEDS[p.crop];
+                const gain = p.golden ? s.sell * 3 : s.sell;
+                pf.gold += gain; pf.harvested++;
+                showToast(p.golden ? `✨ COLHEITA DOURADA! +${gain}🪙` : `${s.icon} +${gain}🪙`);
+                p.crop = null; p.stage = 0; p.watered = false; p.golden = false;
+              } else if (!p.watered) {
+                p.watered = true;
+              }
+              saveDB(); drawFarm();
+            }
+          });
+        };
+
+        drawFarm();
+        farmLoop = setInterval(() => {
+          if (!document.getElementById("pf-canvas")) { clearInterval(farmLoop); return; }
+          pf.time++;
+          if (pf.time >= 24) { pf.time = 0; pf.day++; pf.rain = Math.random() < 0.3; }
+          pf.plots.forEach((p, idx) => {
+            if (pf.sprinkler || pf.rain) p.watered = true;
+            if (p.crop && p.watered && p.stage < 3) {
+              p.stage++;
+              if (p.stage === 3) {
+                const left = idx % 5 > 0 ? pf.plots[idx - 1] : null;
+                const diffNeighbor = left && left.crop && left.crop !== p.crop;
+                const chance = (pf.scarecrow ? 0.35 : 0.12) + (diffNeighbor ? 0.18 : 0);
+                if (Math.random() < chance) p.golden = true;
+              }
+            }
+          });
+          saveDB(); drawFarm();
+        }, 1800);
+      } else if (gameTab === "creator") {
         body.innerHTML = `
           <div class="space-y-4">
             <form id="gm-form" class="card p-5 space-y-3">
