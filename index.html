@@ -395,6 +395,9 @@
         <button data-page="studio" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-left text-[var(--text-secondary)]">
           <i data-lucide="palette" class="w-4 h-4 shrink-0"></i> <span class="sidebar-label">Estúdio</span>
         </button>
+        <button data-page="games" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-left text-[var(--text-secondary)]">
+          <i data-lucide="gamepad-2" class="w-4 h-4 shrink-0"></i> <span class="sidebar-label">Jogos</span>
+        </button>
         <button data-page="info" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-left text-[var(--text-secondary)]">
           <i data-lucide="globe" class="w-4 h-4 shrink-0"></i> <span class="sidebar-label">Informações</span>
         </button>
@@ -920,6 +923,7 @@
       else if (page === "productivity") renderProductivity(main);
       else if (page === "files") renderFiles(main);
       else if (page === "studio") renderStudio(main);
+      else if (page === "games") renderGames(main);
       else if (page === "info") renderInfo(main);
       else if (page === "settings") renderSettings(main);
       lucide.createIcons();
@@ -1586,6 +1590,196 @@
         } catch (err) { alert(err.message); }
       };
     }
+
+    // ====== 7.5 JOGOS & GAME STUDIO ======
+    let gameTab = "creator";
+    let snakeLoop = null;
+    function renderGames(main) {
+      if (snakeLoop) { clearInterval(snakeLoop); snakeLoop = null; }
+      db.createdGames = db.createdGames || [];
+      main.innerHTML = `
+        <div class="flex flex-wrap justify-between items-center gap-3">
+          <div>
+            <h1 class="text-2xl font-bold">🎮 Central de Jogos & Game Studio</h1>
+            <p class="text-xs text-[var(--text-secondary)]">Crie jogos jogáveis com IA ou jogue nossos clássicos para passar o tempo.</p>
+          </div>
+          <div class="flex flex-wrap gap-1 bg-[var(--bg-secondary)] p-1 rounded-xl border text-xs">
+            ${[["creator","✨ Criar Jogo com IA"],["snake","🐍 Snake Neon"],["memory","🧠 Memória"],["ttt","❌⭕ Jogo da Velha"]].map(([id, l]) => `
+              <button onclick="gameTab='${id}';renderPage('games')" class="tab-btn px-3 py-1.5 rounded-lg ${gameTab===id?'active':'text-[var(--text-secondary)]'}">${l}</button>
+            `).join("")}
+          </div>
+        </div>
+        <div id="games-body"></div>
+      `;
+      const body = document.getElementById("games-body");
+
+      if (gameTab === "creator") {
+        body.innerHTML = `
+          <div class="space-y-4">
+            <form id="gm-form" class="card p-5 space-y-3">
+              <div class="flex flex-wrap gap-2">
+                <input id="gm-prompt" placeholder="Descreva o jogo que você quer criar (ex: Nave espacial desviando de meteoros neon)" class="input-field flex-1" required />
+                <button id="gm-btn" class="btn-primary px-5 py-2 rounded-xl text-xs font-semibold">✨ Criar Jogo Jogável</button>
+              </div>
+              <div class="flex flex-wrap gap-1.5 text-[11px]">
+                <span class="text-[var(--text-secondary)]">Ideias rápidas:</span>
+                ${["Jogo de nave espacial desviando de meteoros", "Flappy Bird estilo neon", "Jogo de clicar em alvos rápidos com tempo", "Pong contra IA com efeitos neon"].map(idea => `
+                  <button type="button" onclick="document.getElementById('gm-prompt').value='${idea}'" class="px-2.5 py-1 rounded-lg border hover:bg-[var(--bg-hover)]">${idea}</button>
+                `).join("")}
+              </div>
+            </form>
+            <div class="grid grid-cols-1 gap-4">
+              ${db.createdGames.map((g, i) => `
+                <div class="card p-4 space-y-3">
+                  <div class="flex flex-wrap justify-between items-center gap-2 text-xs">
+                    <span class="font-bold text-[var(--accent)]">🎮 ${esc(g.title)}</span>
+                    <div class="flex gap-2">
+                      <button onclick="downloadGame(${i})" class="px-2.5 py-1 rounded-lg border hover:bg-[var(--bg-hover)] text-[11px]">⬇ Baixar .html</button>
+                      <button onclick="db.createdGames.splice(${i},1);saveDB();renderPage('games')" class="text-red-400 px-2">✕</button>
+                    </div>
+                  </div>
+                  <iframe sandbox="allow-scripts" srcdoc="${esc(g.html)}" class="w-full h-[420px] rounded-xl border bg-black"></iframe>
+                </div>
+              `).join("") || '<div class="card p-8 text-center text-xs text-[var(--text-secondary)]">Nenhum jogo criado ainda. Descreva um jogo acima e a NEXUS AI cria e roda ele aqui na hora!</div>'}
+            </div>
+          </div>`;
+        document.getElementById("gm-form").onsubmit = async (e) => {
+          e.preventDefault();
+          const prompt = document.getElementById("gm-prompt").value.trim();
+          if (!prompt) return;
+          if (!consumeAiQuota(3)) return;
+          const btn = document.getElementById("gm-btn");
+          btn.disabled = true; btn.textContent = "Criando jogo...";
+          showToast("🎮 A IA está programando seu jogo...");
+          try {
+            const raw = await callGemini({
+              system: "Você é um desenvolvedor de jogos HTML5 especialista. Retorne APENAS o código HTML completo (começando com <!DOCTYPE html> e terminando com </html>), sem markdown e sem crases. O jogo deve ser bonito, responsivo (funcionar com teclado e toque/mouse), com pontuação e botão de reiniciar.",
+              prompt: `Crie um jogo HTML5 completo, divertido e jogável sobre: ${prompt}`
+            });
+            const cleaned = raw.replace(/^```html\s*/i, "").replace(/^```\s*/i, "").replace(/```$/i, "").trim();
+            db.createdGames.unshift({ title: prompt.slice(0, 60), html: cleaned });
+            saveDB(); showToast("🎮 Jogo criado! Pode jogar!"); renderPage("games");
+          } catch (err) {
+            alert(err.message);
+            btn.disabled = false; btn.textContent = "✨ Criar Jogo Jogável";
+          }
+        };
+      } else if (gameTab === "snake") {
+        body.innerHTML = `
+          <div class="card p-5 max-w-md mx-auto text-center space-y-4">
+            <div class="flex justify-between text-xs font-semibold">
+              <span>Pontos: <strong id="sn-score" class="text-[var(--accent)]">0</strong></span>
+              <span>Recorde: <strong id="sn-best" class="text-emerald-400">${db.snakeBest || 0}</strong></span>
+            </div>
+            <canvas id="sn-canvas" width="320" height="320" class="mx-auto rounded-xl border bg-[#05060b] max-w-full"></canvas>
+            <div class="grid grid-cols-3 gap-2 max-w-[180px] mx-auto">
+              <div></div><button onclick="setSnakeDir(0,-1)" class="p-3 rounded-xl border hover:bg-[var(--bg-hover)] font-bold">▲</button><div></div>
+              <button onclick="setSnakeDir(-1,0)" class="p-3 rounded-xl border hover:bg-[var(--bg-hover)] font-bold">◀</button>
+              <button onclick="setSnakeDir(0,1)" class="p-3 rounded-xl border hover:bg-[var(--bg-hover)] font-bold">▼</button>
+              <button onclick="setSnakeDir(1,0)" class="p-3 rounded-xl border hover:bg-[var(--bg-hover)] font-bold">▶</button>
+            </div>
+            <button onclick="renderPage('games')" class="btn-primary px-5 py-2 rounded-xl text-xs font-semibold">Reiniciar</button>
+          </div>`;
+        const c = document.getElementById("sn-canvas"), ctx = c.getContext("2d"), sz = 16, cols = 20;
+        let snake = [{x:10,y:10}], dir = {x:1,y:0}, food = {x:15,y:10}, score = 0;
+        window.setSnakeDir = (dx, dy) => { if (dx !== -dir.x || dy !== -dir.y) dir = {x:dx, y:dy}; };
+        const keyH = (e) => {
+          if (gameTab !== "snake" || currentPage !== "games") return;
+          if (["ArrowUp","w","W"].includes(e.key)) { e.preventDefault(); setSnakeDir(0,-1); }
+          if (["ArrowDown","s","S"].includes(e.key)) { e.preventDefault(); setSnakeDir(0,1); }
+          if (["ArrowLeft","a","A"].includes(e.key)) { e.preventDefault(); setSnakeDir(-1,0); }
+          if (["ArrowRight","d","D"].includes(e.key)) { e.preventDefault(); setSnakeDir(1,0); }
+        };
+        window.onkeydown = keyH;
+        snakeLoop = setInterval(() => {
+          if (!document.getElementById("sn-canvas")) { clearInterval(snakeLoop); return; }
+          const head = { x: (snake[0].x + dir.x + cols) % cols, y: (snake[0].y + dir.y + cols) % cols };
+          if (snake.some(s => s.x === head.x && s.y === head.y)) {
+            clearInterval(snakeLoop);
+            showToast(`Fim de jogo! Pontuação: ${score}`);
+            return;
+          }
+          snake.unshift(head);
+          if (head.x === food.x && head.y === food.y) {
+            score++;
+            document.getElementById("sn-score").textContent = score;
+            if (score > (db.snakeBest || 0)) { db.snakeBest = score; saveDB(); document.getElementById("sn-best").textContent = score; }
+            food = { x: Math.floor(Math.random()*cols), y: Math.floor(Math.random()*cols) };
+          } else snake.pop();
+          ctx.fillStyle = "#05060b"; ctx.fillRect(0, 0, 320, 320);
+          ctx.fillStyle = "#f43f5e"; ctx.fillRect(food.x*sz+2, food.y*sz+2, sz-4, sz-4);
+          snake.forEach((s, idx) => { ctx.fillStyle = idx === 0 ? "#818cf8" : "#6366f1"; ctx.fillRect(s.x*sz+1, s.y*sz+1, sz-2, sz-2); });
+        }, 120);
+      } else if (gameTab === "memory") {
+        const emojis = ["🚀","⚡","🎮","💎","🔥","🌙","🎧","👑"];
+        const deck = [...emojis, ...emojis].sort(() => Math.random() - 0.5).map((e, i) => ({ id: i, e, open: false, done: false }));
+        let picks = [], moves = 0;
+        const drawMem = () => {
+          body.innerHTML = `
+            <div class="card p-5 max-w-md mx-auto space-y-4">
+              <div class="flex justify-between text-xs font-semibold">
+                <span>Jogadas: <strong class="text-[var(--accent)]">${moves}</strong></span>
+                <button onclick="renderPage('games')" class="text-[var(--accent)] hover:underline">Reiniciar</button>
+              </div>
+              <div class="grid grid-cols-4 gap-2.5">
+                ${deck.map((c, idx) => `
+                  <button onclick="flipMem(${idx})" class="h-16 rounded-xl border text-2xl flex items-center justify-center transition ${c.open || c.done ? 'bg-[var(--accent-soft)] border-[var(--accent)]' : 'bg-[var(--bg-primary)] hover:bg-[var(--bg-hover)]'}">
+                    ${c.open || c.done ? c.e : '❓'}
+                  </button>
+                `).join("")}
+              </div>
+            </div>`;
+        };
+        window.flipMem = (idx) => {
+          if (picks.length === 2 || deck[idx].open || deck[idx].done) return;
+          deck[idx].open = true; picks.push(idx); drawMem();
+          if (picks.length === 2) {
+            moves++;
+            const [a, b] = picks;
+            if (deck[a].e === deck[b].e) {
+              deck[a].done = deck[b].done = true; picks = []; drawMem();
+              if (deck.every(x => x.done)) showToast(`🎉 Você venceu em ${moves} jogadas!`);
+            } else {
+              setTimeout(() => { deck[a].open = deck[b].open = false; picks = []; drawMem(); }, 650);
+            }
+          }
+        };
+        drawMem();
+      } else {
+        let board = Array(9).fill(""), over = false, msg = "Sua vez (❌)";
+        const wins = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+        const checkW = (b) => { for (const [x,y,z] of wins) if (b[x] && b[x]===b[y] && b[x]===b[z]) return b[x]; return b.includes("") ? null : "draw"; };
+        const drawTTT = () => {
+          body.innerHTML = `
+            <div class="card p-5 max-w-xs mx-auto text-center space-y-4">
+              <p class="text-sm font-bold text-[var(--accent)]">${msg}</p>
+              <div class="grid grid-cols-3 gap-2">
+                ${board.map((v, i) => `<button onclick="playTTT(${i})" class="h-20 rounded-xl border bg-[var(--bg-primary)] hover:bg-[var(--bg-hover)] text-2xl font-bold">${v}</button>`).join("")}
+              </div>
+              <button onclick="renderPage('games')" class="btn-primary px-5 py-2 rounded-xl text-xs font-semibold">Jogar Novamente</button>
+            </div>`;
+        };
+        window.playTTT = (i) => {
+          if (over || board[i]) return;
+          board[i] = "❌";
+          let w = checkW(board);
+          if (w) { over = true; msg = w === "draw" ? "Empate! 🤝" : "Você venceu! 🎉"; return drawTTT(); }
+          const empties = board.map((v, idx) => v === "" ? idx : -1).filter(x => x >= 0);
+          const aiMove = empties[Math.floor(Math.random() * empties.length)];
+          if (aiMove !== undefined) board[aiMove] = "⭕";
+          w = checkW(board);
+          if (w) { over = true; msg = w === "draw" ? "Empate! 🤝" : "A IA venceu! 🤖"; }
+          drawTTT();
+        };
+        drawTTT();
+      }
+    }
+    window.downloadGame = (i) => {
+      const g = db.createdGames?.[i]; if (!g) return;
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([g.html], { type: "text/html" }));
+      a.download = "nexus-jogo.html"; a.click();
+    };
 
     // ====== 8. INFORMAÇÕES ======
     async function renderInfo(main) {
