@@ -1132,7 +1132,7 @@
         <div id="fin-body"></div>
       `;
       const body = document.getElementById("fin-body");
-      } else if (finTab === "cards") {
+      if (finTab === "cards") {
         db.creditCards = db.creditCards || [];
         body.innerHTML = `
           <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
