@@ -392,6 +392,192 @@
       -webkit-backdrop-filter: blur(24px) saturate(180%);
       padding-bottom: env(safe-area-inset-bottom, 0px);
     }
+
+    /* ====== CHATGPT-STYLE MOBILE AI VIEW ====== */
+    .ai-mobile-topbar,
+    .ai-mobile-empty,
+    .ai-mobile-composer {
+      display: none;
+    }
+    @media (max-width: 767px) {
+      body.ai-mobile-immersive {
+        background: #000000 !important;
+      }
+      body.ai-mobile-immersive header {
+        display: none !important;
+      }
+      body.ai-mobile-immersive #main-content {
+        padding: 0 !important;
+        max-width: 100% !important;
+        margin: 0 !important;
+        gap: 0 !important;
+      }
+      body.ai-mobile-immersive .ai-shell {
+        height: calc(100dvh - 4.25rem - env(safe-area-inset-bottom, 0px)) !important;
+        gap: 0 !important;
+      }
+      body.ai-mobile-immersive #ai-dropzone {
+        background: #000000 !important;
+        border: none !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+      }
+      body.ai-mobile-immersive .ai-desktop-header,
+      body.ai-mobile-immersive .ai-desktop-empty,
+      body.ai-mobile-immersive .ai-desktop-form,
+      body.ai-mobile-immersive #ai-dropzone > .px-5.py-2 {
+        display: none !important;
+      }
+      body.ai-mobile-immersive .ai-mobile-topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: calc(env(safe-area-inset-top, 0px) + 0.75rem) 1rem 0.5rem;
+        background: #000000;
+        flex-shrink: 0;
+      }
+      body.ai-mobile-immersive .ai-circle-btn {
+        width: 44px;
+        height: 44px;
+        border-radius: 9999px;
+        background: #1c1c1e;
+        color: #f5f5f5;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border: 1px solid rgba(255, 255, 255, 0.06);
+        transition: background 0.15s ease, transform 0.1s ease;
+      }
+      body.ai-mobile-immersive .ai-circle-btn:active {
+        transform: scale(0.95);
+        background: #2c2c2e;
+      }
+      body.ai-mobile-immersive .ai-mobile-empty {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        min-height: 100%;
+        padding: 1rem 0.25rem 2rem;
+        text-align: center;
+      }
+      body.ai-mobile-immersive .ai-suggestion-stack {
+        position: relative;
+        width: 100%;
+        margin-top: 1.5rem;
+        padding-bottom: 10px;
+      }
+      body.ai-mobile-immersive .ai-suggestion-stack::before {
+        content: "";
+        position: absolute;
+        left: 14px;
+        right: 14px;
+        bottom: 2px;
+        height: 24px;
+        border-radius: 0 0 22px 22px;
+        background: #121214;
+        border: 1px solid rgba(255, 255, 255, 0.05);
+        z-index: 0;
+      }
+      body.ai-mobile-immersive .ai-suggestion-card {
+        position: relative;
+        z-index: 1;
+        width: 100%;
+        display: flex;
+        align-items: center;
+        gap: 0.9rem;
+        padding: 1.05rem 1.15rem;
+        border-radius: 22px;
+        background: #1a1a1c;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        text-align: left;
+        color: #f5f5f5;
+        transition: transform 0.12s ease, background 0.15s ease;
+      }
+      body.ai-mobile-immersive .ai-suggestion-card:active {
+        transform: scale(0.985);
+        background: #222225;
+      }
+      body.ai-mobile-immersive #ai-msgs {
+        padding: 0.5rem 1rem 0.75rem !important;
+      }
+      body.ai-mobile-immersive .ai-mobile-composer {
+        display: block;
+        padding: 0.5rem 0.85rem 0.65rem;
+        background: #000000;
+        flex-shrink: 0;
+      }
+      body.ai-mobile-immersive .ai-pill-bar {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        background: #1f1f21;
+        border: 1px solid rgba(255, 255, 255, 0.07);
+        border-radius: 9999px;
+        padding: 0.45rem 0.55rem;
+        transition: border-radius 0.2s ease, padding 0.2s ease, background 0.2s ease;
+      }
+      body.ai-mobile-immersive .ai-pill-bar.expanded {
+        flex-direction: column;
+        align-items: stretch;
+        border-radius: 26px;
+        padding: 0.85rem 0.9rem 0.65rem;
+        gap: 0.65rem;
+        background: #1f1f21;
+      }
+      body.ai-mobile-immersive .ai-pill-input {
+        flex: 1;
+        background: transparent;
+        border: none;
+        outline: none;
+        color: #f5f5f5;
+        font-size: 0.95rem;
+        padding: 0.25rem 0.25rem;
+        min-width: 0;
+      }
+      body.ai-mobile-immersive .ai-pill-input::placeholder {
+        color: #9a9a9e;
+      }
+      body.ai-mobile-immersive .ai-pill-controls {
+        display: none;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem;
+      }
+      body.ai-mobile-immersive .ai-pill-bar.expanded .ai-pill-controls {
+        display: flex;
+      }
+      body.ai-mobile-immersive .ai-pill-bar.expanded .ai-inline-left,
+      body.ai-mobile-immersive .ai-pill-bar.expanded .ai-inline-right {
+        display: none;
+      }
+      body.ai-mobile-immersive .ai-icon-btn {
+        width: 36px;
+        height: 36px;
+        border-radius: 9999px;
+        color: #e5e5e7;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+      }
+      body.ai-mobile-immersive .ai-icon-btn.send-ready {
+        background: #ffffff;
+        color: #000000;
+      }
+      body.ai-mobile-immersive #mobile-bottom-nav {
+        background: #000000 !important;
+        border-top: 1px solid rgba(255, 255, 255, 0.06) !important;
+      }
+      body.ai-mobile-immersive #mobile-bottom-nav button {
+        border-radius: 9999px !important;
+        padding: 0.45rem 0.9rem !important;
+      }
+      body.ai-mobile-immersive #mobile-bottom-nav button[onclick="navigate('ai')"] {
+        background: #1c1c1e !important;
+        color: #ffffff !important;
+      }
+    }
   </style>
 </head>
 <body class="min-h-screen">
@@ -1004,6 +1190,7 @@
     }
 
     function renderPage(page) {
+      document.body.classList.toggle("ai-mobile-immersive", page === "ai");
       const main = document.getElementById("main-content");
       main.classList.remove("fade-in");
       void main.offsetWidth;
@@ -1093,8 +1280,23 @@
     function renderAI(main) {
       const conv = db.conversations.find(c => c.id === activeConvId) || null;
       const msgs = conv ? conv.messages : [];
+      const dias = ["domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado"];
+      const hoje = dias[new Date().getDay()];
+      const modes = [["geral","✨ Geral"],["rapido","⚡ Rápido"],["criativo","🎨 Criativo"],["programador","💻 Código"],["professor","🎓 Professor"]];
+      const activeModeId = db.aiMode || "geral";
+      const activeModeObj = modes.find(([id]) => id === activeModeId) || modes[0];
+      const activeModeClean = activeModeObj[1].replace(/^[^\wÀ-ÿ]+\s*/, "");
+      const suggestions = [
+        { icon: "file-text", title: "Analise um documento", desc: "Identifique os pontos principais e perguntas", prompt: "Resumir este texto em tópicos" },
+        { icon: "sparkles", title: "Melhore um texto", desc: "Corrija ortografia e deixe mais claro", prompt: "Corrigir ortografia e melhorar estilo" },
+        { icon: "languages", title: "Traduza para inglês", desc: "Versão profissional e natural", prompt: "Traduzir para inglês profissional" },
+        { icon: "code-2", title: "Explique um código", desc: "Entenda passo a passo como funciona", prompt: "Explicar este código passo a passo" }
+      ];
+      const sugIdx = (window._aiSugIdx || 0) % suggestions.length;
+      const sug = suggestions[sugIdx];
+
       main.innerHTML = `
-        <div class="h-[calc(100vh-7.5rem)] flex gap-4">
+        <div class="ai-shell h-[calc(100vh-7.5rem)] flex gap-4">
           <div class="hidden md:flex w-64 card p-3 flex-col shrink-0">
             <button onclick="activeConvId=null;pendingAttachments=[];renderPage('ai')" class="btn-primary w-full py-2 rounded-xl text-xs font-semibold mb-3">+ Nova Conversa</button>
             <div class="flex-1 overflow-y-auto space-y-1">
@@ -1108,7 +1310,18 @@
           </div>
 
           <div id="ai-dropzone" class="flex-1 card flex flex-col overflow-hidden">
-            <div class="px-5 py-3 border-b flex items-center justify-between">
+            <!-- Mobile ChatGPT-style top bar -->
+            <div class="ai-mobile-topbar">
+              <button type="button" onclick="toggleSidebar()" class="ai-circle-btn" aria-label="Menu">
+                <i data-lucide="equal" class="w-5 h-5"></i>
+              </button>
+              <button type="button" id="ai-voice-top-btn" onclick="startVoiceInput('ai-input', 'ai-voice-top-btn')" class="ai-circle-btn" aria-label="Modo de voz">
+                <i data-lucide="audio-lines" class="w-5 h-5"></i>
+              </button>
+            </div>
+
+            <!-- Desktop header -->
+            <div class="ai-desktop-header px-5 py-3 border-b flex items-center justify-between">
               <div>
                 <h2 class="font-bold text-sm">NEXUS AI Multimodal</h2>
                 <p class="text-[11px] text-[var(--text-secondary)]">Envie texto, imagens, PDFs ou documentos para análise real</p>
@@ -1119,7 +1332,26 @@
             </div>
             ${renderQuotaBar()}
             <div id="ai-msgs" class="flex-1 overflow-y-auto p-5 space-y-3">
-              ${msgs.length === 0 ? `<div class="text-center py-12 space-y-4"><p class="text-xs text-[var(--text-secondary)]">Arraste imagens/PDFs aqui ou escolha um atalho abaixo:</p><div class="flex flex-wrap justify-center gap-2">${["Resumir este texto em tópicos","Corrigir ortografia e melhorar estilo","Traduzir para inglês profissional","Explicar este código passo a passo"].map(p=>`<button type="button" onclick="document.getElementById('ai-input').value='${p}'" class="px-3 py-1.5 rounded-xl border text-xs hover:border-[var(--accent)]">${p}</button>`).join("")}</div></div>` :
+              ${msgs.length === 0 ? `
+                <!-- Mobile ChatGPT-style empty state -->
+                <div class="ai-mobile-empty">
+                  <h2 class="text-[22px] font-semibold text-white tracking-tight">Feliz ${hoje} 🌱</h2>
+                  <p class="text-[17px] text-[#9a9a9e] mt-1.5 font-normal">O que desperta sua curiosidade hoje?</p>
+                  <div class="ai-suggestion-stack">
+                    <button type="button" onclick="const inp=document.getElementById('ai-input-mobile')||document.getElementById('ai-input'); if(inp){inp.value='${sug.prompt}';inp.focus();inp.dispatchEvent(new Event('input'));} window._aiSugIdx=(${sugIdx}+1)%${suggestions.length};" class="ai-suggestion-card">
+                      <div class="w-11 h-11 rounded-xl bg-[#27272a] flex items-center justify-center shrink-0 text-[#f5f5f5]">
+                        <i data-lucide="${sug.icon}" class="w-6 h-6"></i>
+                      </div>
+                      <div class="min-w-0 flex-1">
+                        <div class="text-[15px] font-semibold text-white truncate">${sug.title}</div>
+                        <div class="text-[13px] text-[#a1a1aa] truncate mt-0.5">${sug.desc}</div>
+                      </div>
+                    </button>
+                  </div>
+                </div>
+                <!-- Desktop empty state -->
+                <div class="ai-desktop-empty text-center py-12 space-y-4"><p class="text-xs text-[var(--text-secondary)]">Arraste imagens/PDFs aqui ou escolha um atalho abaixo:</p><div class="flex flex-wrap justify-center gap-2">${["Resumir este texto em tópicos","Corrigir ortografia e melhorar estilo","Traduzir para inglês profissional","Explicar este código passo a passo"].map(p=>`<button type="button" onclick="document.getElementById('ai-input').value='${p}'" class="px-3 py-1.5 rounded-xl border text-xs hover:border-[var(--accent)]">${p}</button>`).join("")}</div></div>
+              ` :
                 msgs.map((m, idx) => `
                   <div class="flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}">
                     <div class="max-w-[82%] rounded-2xl px-4 py-2.5 text-sm prose-nexus ${m.role === 'user' ? 'btn-primary' : 'bg-[var(--bg-primary)] border'}">
@@ -1130,11 +1362,47 @@
                   </div>
                 `).join("")}
             </div>
-            <form id="ai-form" class="p-3 border-t bg-[var(--bg-secondary)] space-y-2">
+
+            <!-- Mobile ChatGPT-style expandable pill composer -->
+            <form id="ai-form-mobile" class="ai-mobile-composer">
+              ${pendingAttachments.length ? `<div class="flex flex-wrap gap-1.5 mb-2">${pendingAttachments.map((a, i) => `<span class="text-[11px] px-2.5 py-1 rounded-full bg-[#1f1f21] text-white border border-white/10">📎 ${a.name} <button type="button" onclick="pendingAttachments.splice(${i},1);renderPage('ai')" class="ml-1 opacity-70">✕</button></span>`).join("")}</div>` : ""}
+              <div id="ai-pill-bar" class="ai-pill-bar">
+                <label class="ai-icon-btn ai-inline-left cursor-pointer" title="Anexar arquivo">
+                  <i data-lucide="plus" class="w-5 h-5"></i>
+                  <input type="file" multiple class="hidden ai-file-in-mobile" />
+                </label>
+                <input id="ai-input-mobile" type="text" placeholder="Perguntar ao NEXUS" class="ai-pill-input" autocomplete="off" />
+                <button type="button" id="ai-mic-mobile" onclick="startVoiceInput('ai-input-mobile', 'ai-mic-mobile')" class="ai-icon-btn ai-inline-right" title="Falar por voz">
+                  <i data-lucide="mic" class="w-5 h-5"></i>
+                </button>
+                <div class="ai-pill-controls">
+                  <div class="flex items-center gap-2">
+                    <label class="ai-icon-btn cursor-pointer" title="Anexar arquivo">
+                      <i data-lucide="plus" class="w-5 h-5"></i>
+                      <input type="file" multiple class="hidden ai-file-in-mobile" />
+                    </label>
+                    <button type="button" onclick="const ms=['geral','rapido','criativo','programador','professor']; const i=(ms.indexOf(db.aiMode||'geral')+1)%ms.length; db.aiMode=ms[i]; saveDB(); renderPage('ai');" class="text-[13px] font-medium text-[#d4d4d8] px-2 py-1 rounded-full hover:bg-white/10 transition">
+                      ${activeModeClean}
+                    </button>
+                  </div>
+                  <div class="flex items-center gap-1">
+                    <button type="button" id="ai-mic-mobile-exp" onclick="startVoiceInput('ai-input-mobile', 'ai-mic-mobile-exp')" class="ai-icon-btn" title="Falar por voz">
+                      <i data-lucide="mic" class="w-5 h-5"></i>
+                    </button>
+                    <button type="submit" id="ai-send-mobile" class="ai-icon-btn send-ready hidden" title="Enviar">
+                      <i data-lucide="arrow-up" class="w-5 h-5"></i>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </form>
+
+            <!-- Desktop composer -->
+            <form id="ai-form" class="ai-desktop-form p-3 border-t bg-[var(--bg-secondary)] space-y-2">
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <div class="flex flex-wrap gap-1">
-                  ${[["geral","✨ Geral"],["rapido","⚡ Rápido"],["criativo","🎨 Criativo"],["programador","💻 Código"],["professor","🎓 Professor"]].map(([id, lbl]) => `
-                    <button type="button" onclick="db.aiMode='${id}';saveDB();renderPage('ai')" class="px-2.5 py-1 rounded-lg text-[10px] font-semibold border transition ${(db.aiMode||'geral')===id ? 'bg-[var(--accent-soft)] text-[var(--accent)] border-[var(--accent)]' : 'text-[var(--text-secondary)] hover:bg-[var(--bg-hover)]'}">${lbl}</button>
+                  ${modes.map(([id, lbl]) => `
+                    <button type="button" onclick="db.aiMode='${id}';saveDB();renderPage('ai')" class="px-2.5 py-1 rounded-lg text-[10px] font-semibold border transition ${activeModeId===id ? 'bg-[var(--accent-soft)] text-[var(--accent)] border-[var(--accent)]' : 'text-[var(--text-secondary)] hover:bg-[var(--bg-hover)]'}">${lbl}</button>
                   `).join("")}
                 </div>
               </div>
@@ -1156,6 +1424,44 @@
           </div>
         </div>
       `;
+
+      // Mobile composer expand / sync behavior
+      const mobInput = document.getElementById("ai-input-mobile");
+      const pillBar = document.getElementById("ai-pill-bar");
+      const mobSend = document.getElementById("ai-send-mobile");
+      const mobMicExp = document.getElementById("ai-mic-mobile-exp");
+      if (mobInput && pillBar) {
+        const syncMobState = () => {
+          const hasText = mobInput.value.trim().length > 0;
+          if (mobSend) mobSend.classList.toggle("hidden", !hasText);
+          if (mobMicExp) mobMicExp.classList.toggle("hidden", hasText);
+        };
+        mobInput.onfocus = () => pillBar.classList.add("expanded");
+        mobInput.onblur = () => {
+          setTimeout(() => {
+            if (!mobInput.value.trim() && document.activeElement !== mobInput) {
+              pillBar.classList.remove("expanded");
+            }
+          }, 150);
+        };
+        mobInput.oninput = syncMobState;
+        syncMobState();
+      }
+      document.querySelectorAll(".ai-file-in-mobile").forEach(inp => {
+        inp.onchange = async (e) => {
+          for (const f of e.target.files) pendingAttachments.push(await fileToAttachment(f));
+          renderPage("ai");
+        };
+      });
+      const mobForm = document.getElementById("ai-form-mobile");
+      if (mobForm) {
+        mobForm.onsubmit = (e) => {
+          e.preventDefault();
+          const deskInput = document.getElementById("ai-input");
+          if (deskInput && mobInput) deskInput.value = mobInput.value;
+          document.getElementById("ai-form").dispatchEvent(new Event("submit", { cancelable: true, bubbles: true }));
+        };
+      }
 
       document.getElementById("ai-file-in").onchange = async (e) => {
         for (const f of e.target.files) pendingAttachments.push(await fileToAttachment(f));
