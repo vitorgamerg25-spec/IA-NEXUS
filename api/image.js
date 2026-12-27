@@ -108,25 +108,26 @@ async function generateWithOpenAI(apiKey, prompt, size, quality) {
 
 async function generateWithHuggingFace(hfToken, geminiKey, prompt) {
   const engPrompt = await enhancePromptWithGemini(geminiKey, prompt);
-  const url = "https://router.huggingface.co/hf-inference/models/black-forest-labs/FLUX.1-dev";
+  const url = "https://router.huggingface.co/fal-ai/fal-ai/flux/schnell";
   const upstream = await fetch(url, {
     method: "POST",
     headers: {
       "Authorization": `Bearer ${hfToken.trim()}`,
       "Content-Type": "application/json"
     },
-    body: JSON.stringify({ inputs: engPrompt })
+    body: JSON.stringify({ prompt: engPrompt })
   });
   if (!upstream.ok) {
     const errText = await upstream.text();
     throw new Error(`Erro no Hugging Face (HTTP ${upstream.status}): ${errText.slice(0, 180)}`);
   }
-  const mime = upstream.headers.get("content-type") || "image/jpeg";
-  const buf = Buffer.from(await upstream.arrayBuffer());
+  const data = await upstream.json();
+  const imgUrl = data.images?.[0]?.url || data.url;
+  if (!imgUrl) throw new Error("O Hugging Face não retornou nenhuma imagem.");
   return {
-    imageUrl: `data:${mime};base64,${buf.toString("base64")}`,
+    imageUrl: imgUrl,
     enhancedPrompt: engPrompt,
-    model: "FLUX.1-dev"
+    model: "FLUX.1-schnell (HF)"
   };
 }
 
