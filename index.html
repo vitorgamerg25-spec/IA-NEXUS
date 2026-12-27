@@ -1578,27 +1578,38 @@
       el.className = `p-3 rounded-xl text-xs ${ok ? "bg-emerald-500/15 text-emerald-400 border border-emerald-500/30" : "bg-rose-500/15 text-rose-400 border border-rose-500/30"}`;
     }
 
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.getRegistrations().then(rs => rs.forEach(r => r.unregister())).catch(() => {});
+    }
+
     function boot() {
-      const email = getSessionEmail();
-      if (email) {
-        loadUserDB(email);
+      try {
+        const email = getSessionEmail();
+        if (email) {
+          loadUserDB(email);
+        }
+        applyVisuals();
+        if (!email || !db.user) {
+          document.getElementById("auth-screen").classList.remove("hidden");
+          document.getElementById("app-shell").classList.add("hidden");
+        } else {
+          document.getElementById("auth-screen").classList.add("hidden");
+          document.getElementById("app-shell").classList.remove("hidden");
+          document.getElementById("sidebar-user-name").textContent = db.user.name || "Usuário";
+          document.getElementById("sidebar-user-email").textContent = db.user.email || "";
+          const av = document.getElementById("sidebar-avatar");
+          av.innerHTML = db.user.avatar ? `<img src="${db.user.avatar}" class="w-full h-full object-cover" />` : (db.user.name || "NX").slice(0, 2).toUpperCase();
+          navigate("dashboard");
+          startRealTimeLocation();
+          if (!db.onboardingDone) openOnboarding();
+        }
+        if (window.lucide) lucide.createIcons();
+      } catch (err) {
+        console.error("Boot error:", err);
+        localStorage.removeItem(SESSION_KEY);
+        document.getElementById("auth-screen")?.classList.remove("hidden");
+        document.getElementById("app-shell")?.classList.add("hidden");
       }
-      applyVisuals();
-      if (!email || !db.user) {
-        document.getElementById("auth-screen").classList.remove("hidden");
-        document.getElementById("app-shell").classList.add("hidden");
-      } else {
-        document.getElementById("auth-screen").classList.add("hidden");
-        document.getElementById("app-shell").classList.remove("hidden");
-        document.getElementById("sidebar-user-name").textContent = db.user.name;
-        document.getElementById("sidebar-user-email").textContent = db.user.email;
-        const av = document.getElementById("sidebar-avatar");
-        av.innerHTML = db.user.avatar ? `<img src="${db.user.avatar}" class="w-full h-full object-cover" />` : db.user.name.slice(0, 2).toUpperCase();
-        navigate("dashboard");
-        startRealTimeLocation();
-        if (!db.onboardingDone) openOnboarding();
-      }
-      lucide.createIcons();
     }
 
     document.getElementById("auth-form").onsubmit = async (e) => {
