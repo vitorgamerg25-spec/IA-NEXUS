@@ -1633,7 +1633,6 @@
 
         document.getElementById("img-gen-form").onsubmit = async (e) => {
           e.preventDefault();
-          if (!consumeAiQuota(5)) return;
           const prompt = document.getElementById("img-prompt").value.trim();
           const style = document.getElementById("img-style").value;
           const ratio = document.getElementById("img-ratio").value;
