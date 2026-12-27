@@ -1585,6 +1585,7 @@
                 <div>
                   <label class="text-[11px] text-[var(--text-secondary)]">Motor de IA</label>
                   <select id="img-model" class="input-field w-full text-xs mt-1">
+                    <option value="gemini-image">✨ Gemini Imagem (Google — Padrão)</option>
                     <option value="gpt-image-1">🤖 ChatGPT (gpt-image-1)</option>
                     <option value="flux">⚡ Flux (Alternativo grátis)</option>
                     <option value="flux-realism">📸 Flux Realism</option>
@@ -1645,14 +1646,25 @@
           btn.disabled = true; btn.textContent = "Gerando...";
           showToast("🎨 Criando sua imagem em alta qualidade...");
           try {
-            if (model === "gpt-image-1") {
+            if (model === "gemini-image") {
+              const ratioLabel = { "1024x1024": "square 1:1", "1280x720": "landscape 16:9", "720x1280": "vertical portrait 9:16", "1024x768": "classic 4:3" }[ratio] || "square 1:1";
+              const finalPrompt = `Generate an image (${ratioLabel}): ${prompt}. Style: ${style}.${neg ? ` Avoid: ${neg}.` : ""}`;
+              const r = await fetch("/api/image", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ provider: "gemini", prompt: finalPrompt })
+              });
+              const data = await r.json();
+              if (!r.ok) throw new Error(data.error || "Erro ao gerar imagem com Gemini.");
+              db.studioItems.unshift({ type: "Imagem com IA", prompt, imageUrl: data.imageUrl, content: finalPrompt, meta: `Gemini • ${ratio.replace("x","×")}`, params: { model: "gemini-image" } });
+            } else if (model === "gpt-image-1") {
               const sizeMap = { "1024x1024": "1024x1024", "1280x720": "1536x1024", "720x1280": "1024x1536", "1024x768": "1536x1024" };
               const openaiSize = sizeMap[ratio] || "1024x1024";
               const finalPrompt = `${prompt}. Style: ${style}.${neg ? ` Avoid: ${neg}.` : ""}`;
               const r = await fetch("/api/image", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ prompt: finalPrompt, size: openaiSize, quality: "medium" })
+                body: JSON.stringify({ provider: "openai", prompt: finalPrompt, size: openaiSize, quality: "medium" })
               });
               const data = await r.json();
               if (!r.ok) throw new Error(data.error || "Erro ao gerar imagem com ChatGPT.");
@@ -1723,13 +1735,14 @@
       const it = db.studioItems[idx]; if (!it) return;
       if (!consumeAiQuota(5)) return;
       const p = it.params || { w: 1024, h: 1024, model: "flux" };
-      if (p.model === "gpt-image-1") {
-        showToast("🔄 Gerando nova variação com ChatGPT...");
+      if (p.model === "gemini-image" || p.model === "gpt-image-1") {
+        const provider = p.model === "gemini-image" ? "gemini" : "openai";
+        showToast(`🔄 Gerando nova variação com ${provider === "gemini" ? "Gemini" : "ChatGPT"}...`);
         try {
           const r = await fetch("/api/image", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ prompt: it.content, size: p.size || "1024x1024", quality: "medium" })
+            body: JSON.stringify({ provider, prompt: it.content, size: p.size || "1024x1024", quality: "medium" })
           });
           const data = await r.json();
           if (!r.ok) throw new Error(data.error || "Erro ao gerar variação.");
