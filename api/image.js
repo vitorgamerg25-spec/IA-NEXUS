@@ -106,6 +106,30 @@ async function generateWithOpenAI(apiKey, prompt, size, quality) {
   throw new Error("A OpenAI não retornou nenhuma imagem.");
 }
 
+async function generateWithHuggingFace(hfToken, geminiKey, prompt) {
+  const engPrompt = await enhancePromptWithGemini(geminiKey, prompt);
+  const url = "https://router.huggingface.co/hf-inference/models/black-forest-labs/FLUX.1-dev";
+  const upstream = await fetch(url, {
+    method: "POST",
+    headers: {
+      "Authorization": `Bearer ${hfToken.trim()}`,
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({ inputs: engPrompt })
+  });
+  if (!upstream.ok) {
+    const errText = await upstream.text();
+    throw new Error(`Erro no Hugging Face (HTTP ${upstream.status}): ${errText.slice(0, 180)}`);
+  }
+  const mime = upstream.headers.get("content-type") || "image/jpeg";
+  const buf = Buffer.from(await upstream.arrayBuffer());
+  return {
+    imageUrl: `data:${mime};base64,${buf.toString("base64")}`,
+    enhancedPrompt: engPrompt,
+    model: "FLUX.1-dev"
+  };
+}
+
 export default async function handler(req, res) {
   if (req.method !== "POST") return res.status(405).json({ error: "Method not allowed" });
   try {
@@ -113,6 +137,15 @@ export default async function handler(req, res) {
     if (!prompt || !String(prompt).trim()) return res.status(400).json({ error: "Prompt vazio." });
 
     const geminiKey = process.env.GEMINI_API_KEY;
+    if (provider === "huggingface") {
+      const hfToken = process.env.HF_TOKEN;
+      if (!hfToken) {
+        return res.status(500).json({
+          error: "HF_TOKEN não configurado na Vercel. Crie um token grátis em huggingface.co/settings/tokens e adicione em Settings → Environment Variables com o nome HF_TOKEN."
+        });
+      }
+      return res.status(200).json(await generateWithHuggingFace(hfToken, geminiKey, prompt));
+    }
     if (provider === "openai") {
       const openaiKey = process.env.OPENAI_API_KEY;
       if (!openaiKey) return res.status(500).json({ error: "OPENAI_API_KEY não configurada na Vercel. Use o motor ⚡ Flux HD (Grátis)!" });
