@@ -1531,73 +1531,201 @@
     };
 
     // ====== 7. ESTÚDIO ======
+    let studioTab = "images";
     function renderStudio(main) {
-      if (!db.isPro) {
-        main.innerHTML = `<div class="card p-10 max-w-lg mx-auto text-center space-y-4"><p class="text-4xl">👑</p><h1 class="text-xl font-bold">Estúdio de Criação — Exclusivo NEXUS PRO</h1><p class="text-xs text-[var(--text-secondary)]">Gere textos, apresentações, posts, tabelas e código com IA avançada. Disponível somente para assinantes PRO ou mediante código de ativação.</p><button onclick="openProModal()" class="btn-primary px-6 py-2.5 rounded-xl text-xs font-semibold">Assinar ou Inserir Código</button></div>`;
-        return;
-      }
       main.innerHTML = `
-        <h1 class="text-2xl font-bold">Estúdio de Criação</h1>
-        <form id="st-gen" class="card p-5 flex flex-wrap gap-2">
-          <select id="st-type" class="input-field text-xs">
-            <option>Texto</option><option>Imagem com IA</option><option>Currículo em PDF</option><option>Apresentação em slides</option><option>Posts Redes Sociais</option>
-            <option>Ideias</option><option>Documento</option><option>Tabela</option><option>Código</option>
-          </select>
-          <input id="st-p" placeholder="Descreva o que deseja criar (ex: foto futurista, currículo de designer, post...)" class="input-field flex-1" required />
-          <button class="btn-primary px-5 rounded-xl text-xs font-semibold">Gerar com IA</button>
-        </form>
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-          ${db.studioItems.map((it, i) => `
-            <div class="card p-5 space-y-2">
-              <div class="flex justify-between text-xs">
-                <span class="text-[var(--accent)] font-bold">${esc(it.type)}</span>
-                <div class="flex items-center gap-2">
-                  ${it.type === 'Currículo em PDF' ? `<button onclick="printCV(${i})" class="px-2 py-0.5 rounded-lg bg-[var(--accent-soft)] text-[var(--accent)] text-[10px] font-semibold">🖨️ Baixar PDF</button>` : ''}
-                  ${it.imageUrl ? `<a href="${it.imageUrl}" target="_blank" download="nexus-ai-imagem.png" class="px-2 py-0.5 rounded-lg bg-emerald-500/15 text-emerald-400 text-[10px] font-semibold">⬇ Abrir/Baixar</a>` : ''}
-                  <button onclick="db.studioItems.splice(${i},1);saveDB();renderPage('studio')" class="text-red-400">✕</button>
-                </div>
-              </div>
-              <p class="text-xs font-semibold">${esc(it.prompt)}</p>
-              ${it.imageUrl
-                ? `<img src="${it.imageUrl}" alt="${esc(it.prompt)}" class="w-full rounded-xl border max-h-72 object-cover" />`
-                : `<div class="p-3 rounded-xl bg-[var(--bg-primary)] border text-xs prose-nexus max-h-64 overflow-y-auto">${marked.parse(it.content)}</div>`
-              }
-            </div>
-          `).join("")}
+        <div class="flex flex-wrap justify-between items-center gap-3">
+          <div>
+            <h1 class="text-2xl font-bold">🎨 Estúdio de Criação</h1>
+            <p class="text-xs text-[var(--text-secondary)]">Gere imagens em alta resolução com controle total de estilo, formato e modelo — ou crie textos, currículos em PDF e códigos.</p>
+          </div>
+          <div class="flex gap-1 bg-[var(--bg-secondary)] p-1 rounded-xl border text-xs">
+            <button onclick="studioTab='images';renderPage('studio')" class="tab-btn px-3 py-1.5 rounded-lg ${studioTab==='images'?'active':'text-[var(--text-secondary)]'}">🖼️ Gerador de Imagens</button>
+            <button onclick="studioTab='content';renderPage('studio')" class="tab-btn px-3 py-1.5 rounded-lg ${studioTab==='content'?'active':'text-[var(--text-secondary)]'}">✍️ Textos, PDF & Código</button>
+          </div>
         </div>
+        <div id="studio-body"></div>
         <div id="cv-print-area" class="hidden"></div>
       `;
-      document.getElementById("st-gen").onsubmit = async (e) => {
-        e.preventDefault();
-        const type = document.getElementById("st-type").value;
-        const prompt = document.getElementById("st-p").value.trim();
-        try {
-          if (type === "Imagem com IA") {
-            showToast("Gerando imagem com IA...");
-            const engPrompt = await callGemini({ prompt: `Translate and enhance this image prompt into a concise English prompt for an AI image generator (return ONLY the English prompt, no quotes): ${prompt}` });
-            const seed = Math.floor(Math.random() * 999999);
-            const imageUrl = `https://image.pollinations.ai/prompt/${encodeURIComponent(engPrompt.trim())}?width=1024&height=1024&seed=${seed}&nologo=true`;
-            db.studioItems.unshift({ type, prompt, imageUrl, content: engPrompt });
-          } else if (type === "Currículo em PDF") {
-            showToast("Montando currículo profissional...");
-            const content = await callGemini({ prompt: `Crie um currículo profissional completo, bem estruturado em Markdown (Nome, Objetivo, Experiência, Formação, Habilidades e Contato) em português brasileiro com base nestas informações: ${prompt}` });
-            db.studioItems.unshift({ type, prompt, content });
-          } else {
-            const content = await callGemini({ prompt: `Crie (${type}) em português brasileiro sobre: ${prompt}` });
-            db.studioItems.unshift({ type, prompt, content });
+      const sbody = document.getElementById("studio-body");
+
+      if (studioTab === "images") {
+        const imgs = (db.studioItems || []).filter(it => it.imageUrl);
+        sbody.innerHTML = `
+          <div class="space-y-5">
+            <form id="img-gen-form" class="card p-5 space-y-4">
+              <div class="space-y-2">
+                <label class="text-xs font-semibold">Descreva sua imagem em detalhes</label>
+                <textarea id="img-prompt" rows="2" placeholder="Ex: Uma cidade futurista flutuando sobre as nuvens ao pôr do sol, iluminação cinematográfica..." class="input-field w-full" required></textarea>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div>
+                  <label class="text-[11px] text-[var(--text-secondary)]">Estilo Artístico</label>
+                  <select id="img-style" class="input-field w-full text-xs mt-1">
+                    <option value="photorealistic 8k uhd, ultra detailed, cinematic lighting">📷 Fotorrealista 8K</option>
+                    <option value="anime style, studio ghibli, vibrant colors, crisp lineart">🌸 Anime / Studio Ghibli</option>
+                    <option value="3d render, pixar style, unreal engine 5, octane render, soft lighting">🧊 3D Pixar / Unreal 5</option>
+                    <option value="cyberpunk neon, rain reflections, futuristic synthwave">🌆 Cyberpunk Neon</option>
+                    <option value="16-bit pixel art, retro indie game aesthetic, crisp pixels">👾 Pixel Art 16-bit</option>
+                    <option value="digital oil painting, concept art, masterpiece, artstation">🖌️ Pintura Digital</option>
+                    <option value="minimalist modern vector logo design, clean background, professional">✨ Logo Minimalista</option>
+                    <option value="dark fantasy epic illustration, dramatic shadows, magical glow">🐉 Fantasia Épica</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="text-[11px] text-[var(--text-secondary)]">Formato / Proporção</label>
+                  <select id="img-ratio" class="input-field w-full text-xs mt-1">
+                    <option value="1024x1024">⬜ Quadrado (1:1)</option>
+                    <option value="1280x720">🖥️ Paisagem / Wallpaper (16:9)</option>
+                    <option value="720x1280">📱 Retrato / Celular (9:16)</option>
+                    <option value="1024x768">🖼️ Clássico (4:3)</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="text-[11px] text-[var(--text-secondary)]">Motor de IA</label>
+                  <select id="img-model" class="input-field w-full text-xs mt-1">
+                    <option value="flux">⚡ Flux (Alta Qualidade)</option>
+                    <option value="flux-realism">📸 Flux Realism</option>
+                    <option value="flux-anime">🎌 Flux Anime</option>
+                    <option value="turbo">🚀 Turbo (Mais Rápido)</option>
+                  </select>
+                </div>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <input id="img-neg" placeholder="Evitar na imagem (opcional, ex: texto, borrado, marca d'água)" class="input-field flex-1 text-xs" />
+                <button type="button" id="img-magic-btn" class="px-3.5 py-2 rounded-xl border hover:bg-[var(--bg-hover)] text-xs font-semibold">✨ Turbinar Prompt</button>
+                <button type="submit" id="img-submit-btn" class="btn-primary px-6 py-2 rounded-xl text-xs font-semibold">🎨 Gerar Imagem</button>
+              </div>
+            </form>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              ${imgs.map((it) => {
+                const realIdx = db.studioItems.indexOf(it);
+                return `
+                  <div class="card p-3.5 space-y-2.5 flex flex-col">
+                    <div class="relative rounded-xl overflow-hidden bg-black/40 border min-h-[220px] flex items-center justify-center">
+                      <img src="${it.imageUrl}" alt="${esc(it.prompt)}" loading="lazy" onclick="openImageLightbox('${it.imageUrl}', '${esc(it.prompt).replace(/'/g, "")}')" class="w-full max-h-80 object-cover cursor-zoom-in transition hover:scale-[1.02]" onerror="this.alt='Erro ao carregar — clique em Nova Variação'" />
+                    </div>
+                    <p class="text-xs font-medium line-clamp-2 flex-1">${esc(it.prompt)}</p>
+                    <div class="flex flex-wrap items-center justify-between gap-1.5 pt-2 border-t text-[11px]">
+                      <span class="text-[var(--text-secondary)]">${esc(it.meta || 'Flux • 1:1')}</span>
+                      <div class="flex gap-1.5">
+                        <button onclick="regenImage(${realIdx})" class="px-2 py-1 rounded-lg border hover:bg-[var(--bg-hover)]" title="Gerar nova variação">🔄</button>
+                        <a href="${it.imageUrl}" target="_blank" download="nexus-ai-imagem.png" class="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-400 font-semibold">⬇ Baixar</a>
+                        <button onclick="db.studioItems.splice(${realIdx},1);saveDB();renderPage('studio')" class="px-2 py-1 rounded-lg text-red-400 hover:bg-red-500/10">✕</button>
+                      </div>
+                    </div>
+                  </div>`;
+              }).join("") || '<div class="card p-10 md:col-span-2 lg:col-span-3 text-center text-xs text-[var(--text-secondary)]">Nenhuma imagem gerada ainda. Escolha um estilo acima e clique em <strong>Gerar Imagem</strong>!</div>'}
+            </div>
+          </div>`;
+
+        document.getElementById("img-magic-btn").onclick = async () => {
+          const el = document.getElementById("img-prompt");
+          if (!el.value.trim()) return showToast("Escreva uma ideia curta primeiro!");
+          showToast("✨ Melhorando seu prompt com IA...");
+          try {
+            const better = await callGemini({ prompt: `Reescreva esta ideia de imagem em português brasileiro deixando-a muito mais rica, detalhada, com iluminação, enquadramento e atmosfera (máximo 2 frases, retorne só a descrição): ${el.value}` });
+            el.value = better.trim();
+            showToast("Prompt turbinado! ✨");
+          } catch (err) { showToast(err.message); }
+        };
+
+        document.getElementById("img-gen-form").onsubmit = async (e) => {
+          e.preventDefault();
+          if (!consumeAiQuota(5)) return;
+          const prompt = document.getElementById("img-prompt").value.trim();
+          const style = document.getElementById("img-style").value;
+          const ratio = document.getElementById("img-ratio").value;
+          const model = document.getElementById("img-model").value;
+          const neg = document.getElementById("img-neg").value.trim();
+          const [w, h] = ratio.split("x");
+          const btn = document.getElementById("img-submit-btn");
+          btn.disabled = true; btn.textContent = "Gerando...";
+          showToast("🎨 Criando sua imagem em alta qualidade...");
+          try {
+            const engPrompt = await callGemini({
+              prompt: `Translate this image description to English and combine it naturally with the style "${style}"${neg ? ` (avoid: ${neg})` : ""}. Return ONLY the final English image prompt, no quotes, max 45 words: ${prompt}`
+            });
+            const seed = Math.floor(Math.random() * 9999999);
+            const imageUrl = `https://image.pollinations.ai/prompt/${encodeURIComponent(engPrompt.trim())}?width=${w}&height=${h}&model=${encodeURIComponent(model)}&seed=${seed}&nologo=true&enhance=true`;
+            db.studioItems.unshift({ type: "Imagem com IA", prompt, imageUrl, content: engPrompt.trim(), meta: `${model} • ${w}×${h}`, params: { w, h, model } });
+            saveDB(); showToast("🖼️ Imagem criada!"); renderPage("studio");
+          } catch (err) {
+            alert(err.message);
+            btn.disabled = false; btn.textContent = "🎨 Gerar Imagem";
           }
-          saveDB(); showToast("Criado com sucesso!"); renderPage("studio");
-        } catch (err) { alert(err.message); }
-      };
+        };
+      } else {
+        if (!db.isPro) {
+          sbody.innerHTML = `<div class="card p-10 max-w-lg mx-auto text-center space-y-4"><p class="text-4xl">👑</p><h2 class="text-xl font-bold">Textos, PDF & Código — Exclusivo NEXUS PRO</h2><p class="text-xs text-[var(--text-secondary)]">Gere apresentações, posts, currículos em PDF, tabelas e código avançado com o NEXUS PRO.</p><button onclick="openProModal()" class="btn-primary px-6 py-2.5 rounded-xl text-xs font-semibold">Assinar ou Inserir Código</button></div>`;
+          return;
+        }
+        const texts = (db.studioItems || []).filter(it => !it.imageUrl);
+        sbody.innerHTML = `
+          <div class="space-y-4">
+            <form id="st-gen" class="card p-5 flex flex-wrap gap-2">
+              <select id="st-type" class="input-field text-xs">
+                <option>Texto</option><option>Currículo em PDF</option><option>Apresentação em slides</option><option>Posts Redes Sociais</option>
+                <option>Ideias</option><option>Documento</option><option>Tabela</option><option>Código</option>
+              </select>
+              <input id="st-p" placeholder="Descreva o que deseja criar..." class="input-field flex-1" required />
+              <button class="btn-primary px-5 rounded-xl text-xs font-semibold">Gerar com IA</button>
+            </form>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+              ${texts.map((it) => {
+                const realIdx = db.studioItems.indexOf(it);
+                return `
+                  <div class="card p-5 space-y-2">
+                    <div class="flex justify-between text-xs">
+                      <span class="text-[var(--accent)] font-bold">${esc(it.type)}</span>
+                      <div class="flex items-center gap-2">
+                        ${it.type === 'Currículo em PDF' ? `<button onclick="printCV(${realIdx})" class="px-2 py-0.5 rounded-lg bg-[var(--accent-soft)] text-[var(--accent)] text-[10px] font-semibold">🖨️ Baixar PDF</button>` : ''}
+                        <button onclick="db.studioItems.splice(${realIdx},1);saveDB();renderPage('studio')" class="text-red-400">✕</button>
+                      </div>
+                    </div>
+                    <p class="text-xs font-semibold">${esc(it.prompt)}</p>
+                    <div class="p-3 rounded-xl bg-[var(--bg-primary)] border text-xs prose-nexus max-h-64 overflow-y-auto">${marked.parse(it.content)}</div>
+                  </div>`;
+              }).join("")}
+            </div>
+          </div>`;
+        document.getElementById("st-gen").onsubmit = async (e) => {
+          e.preventDefault();
+          const type = document.getElementById("st-type").value;
+          const prompt = document.getElementById("st-p").value.trim();
+          try {
+            const content = type === "Currículo em PDF"
+              ? await callGemini({ prompt: `Crie um currículo profissional completo em Markdown (Nome, Objetivo, Experiência, Formação, Habilidades e Contato) em português brasileiro com base em: ${prompt}` })
+              : await callGemini({ prompt: `Crie (${type}) em português brasileiro sobre: ${prompt}` });
+            db.studioItems.unshift({ type, prompt, content });
+            saveDB(); showToast("Criado com sucesso!"); renderPage("studio");
+          } catch (err) { alert(err.message); }
+        };
+      }
     }
+    window.regenImage = (idx) => {
+      const it = db.studioItems[idx]; if (!it) return;
+      const seed = Math.floor(Math.random() * 9999999);
+      const p = it.params || { w: 1024, h: 1024, model: "flux" };
+      it.imageUrl = `https://image.pollinations.ai/prompt/${encodeURIComponent(it.content)}?width=${p.w}&height=${p.h}&model=${encodeURIComponent(p.model)}&seed=${seed}&nologo=true&enhance=true`;
+      saveDB(); showToast("🔄 Gerando nova variação..."); renderPage("studio");
+    };
+    window.openImageLightbox = (url, title) => {
+      document.getElementById("preview-title").textContent = title || "Imagem Gerada";
+      document.getElementById("preview-body").innerHTML = `<img src="${url}" class="max-w-full max-h-[75vh] rounded-xl" />`;
+      document.getElementById("preview-modal").classList.remove("hidden");
+    };
 
     // ====== 7.5 JOGOS & GAME STUDIO ======
     let gameTab = "farm";
     let snakeLoop = null;
     let farmLoop = null;
+    let farmRaf = null;
     function renderGames(main) {
       if (snakeLoop) { clearInterval(snakeLoop); snakeLoop = null; }
       if (farmLoop) { clearInterval(farmLoop); farmLoop = null; }
+      if (farmRaf) { cancelAnimationFrame(farmRaf); farmRaf = null; }
       db.createdGames = db.createdGames || [];
       main.innerHTML = `
         <div class="flex flex-wrap justify-between items-center gap-3">
@@ -1617,36 +1745,42 @@
 
       if (gameTab === "farm") {
         db.pixelFarm = db.pixelFarm || {
-          gold: 30, harvested: 0, day: 1, time: 0, rain: false,
+          gold: 35, harvested: 0, day: 1, time: 4, rain: false,
           seed: "trigo", sprinkler: false, scarecrow: false,
           plots: Array.from({ length: 20 }, () => ({ crop: null, stage: 0, watered: false, golden: false }))
         };
         const pf = db.pixelFarm;
         const SEEDS = {
-          trigo: { name: "Trigo", cost: 5, sell: 14, color: "#eab308", icon: "🌾" },
-          morango: { name: "Morango", cost: 12, sell: 32, color: "#f43f5e", icon: "🍓" },
-          abobora: { name: "Abóbora", cost: 25, sell: 68, color: "#f97316", icon: "🎃" },
-          estrela: { name: "Flor Estelar", cost: 50, sell: 160, color: "#a855f7", icon: "✨" }
+          trigo: { name: "Trigo", cost: 5, sell: 14, icon: "🌾" },
+          morango: { name: "Morango", cost: 12, sell: 32, icon: "🍓" },
+          abobora: { name: "Abóbora", cost: 25, sell: 68, icon: "🎃" },
+          estrela: { name: "Flor Estelar", cost: 50, sell: 165, icon: "✨" }
         };
         body.innerHTML = `
           <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
             <div class="card p-4 lg:col-span-2 space-y-3 text-center">
               <div class="flex flex-wrap justify-between items-center gap-2 text-xs font-semibold px-1">
-                <span>🪙 Ouro: <strong id="pf-gold" class="text-amber-400">${pf.gold}</strong></span>
-                <span>🌾 Colheitas: <strong id="pf-harv" class="text-emerald-400">${pf.harvested}</strong></span>
-                <span id="pf-sky">☀️ Dia ${pf.day}</span>
+                <div class="flex items-center gap-3">
+                  <span class="px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-300">🪙 <strong id="pf-gold">${pf.gold}</strong></span>
+                  <span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-300">🌾 <strong id="pf-harv">${pf.harvested}</strong></span>
+                  <span id="pf-sky" class="px-2.5 py-1 rounded-lg bg-white/10">☀️ Dia ${pf.day}</span>
+                </div>
+                <div class="flex gap-1.5">
+                  <button onclick="farmWaterAll()" class="px-2.5 py-1 rounded-lg bg-sky-500/20 text-sky-300 hover:bg-sky-500/30">💧 Regar Tudo</button>
+                  <button onclick="farmHarvestAll()" class="px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 hover:bg-emerald-500/30">🌾 Colher Tudo</button>
+                </div>
               </div>
-              <canvas id="pf-canvas" width="400" height="320" style="image-rendering:pixelated;cursor:pointer;" class="mx-auto rounded-xl border max-w-full w-full max-w-[460px]"></canvas>
-              <p class="text-[11px] text-[var(--text-secondary)]">Toque/clique na terra para <strong>Plantar → Regar → Colher</strong>. Plantas vizinhas diferentes podem gerar <strong>Colheita Dourada (3x Ouro)</strong>!</p>
+              <canvas id="pf-canvas" width="640" height="420" style="image-rendering:pixelated;cursor:pointer;" class="mx-auto rounded-2xl border max-w-full w-full shadow-2xl"></canvas>
+              <p class="text-[11px] text-[var(--text-secondary)]">Clique na terra para <strong>Plantar → Regar → Colher</strong>. Plantas diferentes lado a lado geram <strong>Colheita Dourada (3x Ouro)</strong>!</p>
             </div>
             <div class="card p-4 space-y-4 h-fit">
               <div>
                 <h3 class="font-bold text-sm mb-2">🌱 Sementes</h3>
                 <div class="grid grid-cols-2 gap-2">
                   ${Object.entries(SEEDS).map(([k, s]) => `
-                    <button onclick="db.pixelFarm.seed='${k}';saveDB();renderPage('games')" class="p-2.5 rounded-xl border text-left text-xs ${pf.seed===k?'bg-[var(--accent-soft)] border-[var(--accent)]':'hover:bg-[var(--bg-hover)]'}">
+                    <button onclick="db.pixelFarm.seed='${k}';saveDB();renderPage('games')" class="p-2.5 rounded-xl border text-left text-xs transition ${pf.seed===k?'bg-[var(--accent-soft)] border-[var(--accent)]':'hover:bg-[var(--bg-hover)]'}">
                       <p class="font-bold">${s.icon} ${s.name}</p>
-                      <p class="text-[10px] text-[var(--text-secondary)]">Custa ${s.cost}🪙 • Vende ${s.sell}🪙</p>
+                      <p class="text-[10px] text-[var(--text-secondary)]">${s.cost}🪙 → ${s.sell}🪙</p>
                     </button>
                   `).join("")}
                 </div>
@@ -1658,113 +1792,310 @@
                   <strong class="text-amber-400">${pf.sprinkler ? '✓ Ativo' : '80🪙'}</strong>
                 </button>
                 <button onclick="buyFarmUpgrade('scarecrow', 120)" class="w-full p-2.5 rounded-xl border text-left text-xs flex justify-between items-center ${pf.scarecrow?'opacity-60 border-emerald-500/40':'hover:bg-[var(--bg-hover)]'}">
-                  <span>🧙 Espantalho Mágico<br><span class="text-[10px] text-[var(--text-secondary)]">3x mais chance de Colheita Dourada</span></span>
+                  <span>🧙 Espantalho Mágico<br><span class="text-[10px] text-[var(--text-secondary)]">3x mais Colheitas Douradas</span></span>
                   <strong class="text-amber-400">${pf.scarecrow ? '✓ Ativo' : '120🪙'}</strong>
                 </button>
               </div>
             </div>
           </div>`;
 
+        const particles = [];
+        const floatTexts = [];
+        let hoverPlot = -1, tick = 0;
+        const chicken = { x: 110, y: 126, dir: 1 };
+        const spawnFx = (x, y, color, n = 8) => {
+          for (let i = 0; i < n; i++) particles.push({ x, y, vx: (Math.random() - 0.5) * 3.2, vy: -1 - Math.random() * 2.5, life: 28, color });
+        };
+        const spawnText = (x, y, text, color) => floatTexts.push({ x, y, text, color, life: 42 });
+
         window.buyFarmUpgrade = (key, cost) => {
           if (pf[key]) return;
           if (pf.gold < cost) return showToast("Ouro insuficiente! Colha mais plantas 🌾");
           pf.gold -= cost; pf[key] = true; saveDB(); showToast("Melhoria comprada! ✨"); renderPage("games");
         };
+        window.farmWaterAll = () => {
+          let n = 0;
+          pf.plots.forEach((p, i) => {
+            if (p.crop && !p.watered) {
+              p.watered = true; n++;
+              const col = i % 5, row = Math.floor(i / 5);
+              spawnFx(92 + col * 102, 184 + row * 62, "#38bdf8", 5);
+            }
+          });
+          if (n > 0) { saveDB(); showToast(`💧 ${n} planta(s) regadas!`); }
+        };
+        window.farmHarvestAll = () => {
+          let total = 0, count = 0;
+          pf.plots.forEach((p, i) => {
+            if (p.crop && p.stage >= 3) {
+              const s = SEEDS[p.crop];
+              const gain = p.golden ? s.sell * 3 : s.sell;
+              total += gain; count++;
+              const col = i % 5, row = Math.floor(i / 5);
+              spawnFx(92 + col * 102, 178 + row * 62, p.golden ? "#fde047" : "#4ade80", 10);
+              spawnText(92 + col * 102, 168 + row * 62, `+${gain}🪙`, p.golden ? "#fde047" : "#86efac");
+              p.crop = null; p.stage = 0; p.watered = false; p.golden = false;
+            }
+          });
+          if (count > 0) {
+            pf.gold += total; pf.harvested += count; saveDB();
+            showToast(`🌾 Colheu ${count} planta(s) (+${total}🪙)!`);
+          }
+        };
 
         const canvas = document.getElementById("pf-canvas");
         const ctx = canvas.getContext("2d");
-        const drawFarm = () => {
-          if (!document.getElementById("pf-canvas")) return;
-          const isNight = pf.time >= 14;
-          ctx.fillStyle = isNight ? "#0f172a" : (pf.rain ? "#334155" : "#38bdf8");
-          ctx.fillRect(0, 0, 400, 64);
-          // Sun / Moon pixel
-          ctx.fillStyle = isNight ? "#fef08a" : "#fde047";
-          ctx.fillRect(isNight ? 340 : 28, 14, 24, 24);
-          // Grass background
-          ctx.fillStyle = isNight ? "#14532d" : "#22c55e";
-          ctx.fillRect(0, 64, 400, 256);
-          // Fence pixels
-          ctx.fillStyle = "#92400e";
-          for (let x = 8; x < 400; x += 24) ctx.fillRect(x, 54, 8, 16);
-          ctx.fillRect(0, 60, 400, 4);
-          // Scarecrow pixel art if owned
-          if (pf.scarecrow) {
-            ctx.fillStyle = "#78350f"; ctx.fillRect(364, 34, 6, 30); ctx.fillRect(354, 44, 26, 5);
-            ctx.fillStyle = "#f59e0b"; ctx.fillRect(361, 24, 12, 12);
+
+        const px = (x, y, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(Math.round(x), Math.round(y), w, h); };
+
+        const drawCropSprite = (p, x, y) => {
+          const sway = Math.sin(tick * 0.08 + x) * 1.5;
+          if (p.stage === 1) {
+            px(x + 38, y + 28, 6, 12, "#22c55e");
+            px(x + 30 + sway, y + 22, 10, 6, "#4ade80");
+            px(x + 42 + sway, y + 24, 10, 6, "#86efac");
+          } else if (p.stage === 2) {
+            px(x + 37, y + 18, 8, 22, "#15803d");
+            px(x + 25 + sway, y + 20, 14, 8, "#22c55e");
+            px(x + 43 + sway, y + 18, 14, 8, "#4ade80");
+            px(x + 33 + sway, y + 12, 14, 8, "#86efac");
+          } else if (p.stage >= 3) {
+            const g = p.golden;
+            if (p.crop === "trigo") {
+              for (let k = -1; k <= 1; k++) {
+                const bx = x + 38 + k * 14 + sway;
+                px(bx, y + 16, 4, 24, "#ca8a04");
+                px(bx - 4, y + 4, 12, 16, g ? "#fef08a" : "#facc15");
+                px(bx - 2, y + 2, 8, 6, g ? "#ffffff" : "#fde047");
+              }
+            } else if (p.crop === "morango") {
+              px(x + 24, y + 18, 34, 18, "#16a34a");
+              px(x + 28 + sway, y + 14, 26, 16, "#22c55e");
+              // Berries
+              [[28,22],[44,20],[36,28]].forEach(([dx, dy]) => {
+                px(x + dx, y + dy, 10, 10, g ? "#fde047" : "#f43f5e");
+                px(x + dx + 2, y + dy + 2, 3, 3, g ? "#ffffff" : "#fda4af");
+              });
+            } else if (p.crop === "abobora") {
+              px(x + 38, y + 8, 6, 8, "#15803d");
+              px(x + 22, y + 14, 38, 24, g ? "#facc15" : "#ea580c");
+              px(x + 28, y + 12, 26, 26, g ? "#fde047" : "#f97316");
+              px(x + 36, y + 12, 10, 26, g ? "#fef08a" : "#fb923c");
+              px(x + 32, y + 16, 5, 5, "#ffffff");
+            } else {
+              // Flor Estelar
+              px(x + 38, y + 18, 6, 22, "#0d9488");
+              px(x + 28 + sway, y + 6, 26, 18, g ? "#fde047" : "#a855f7");
+              px(x + 34 + sway, y + 2, 14, 26, g ? "#fef08a" : "#c084fc");
+              px(x + 36 + sway, y + 10, 10, 10, "#38bdf8");
+              px(x + 39 + sway, y + 12, 4, 4, "#ffffff");
+            }
+            if (g && tick % 12 < 6) {
+              px(x + 20, y + 6, 4, 4, "#ffffff");
+              px(x + 58, y + 12, 4, 4, "#fef08a");
+            }
           }
-          // 5x4 Plots
+        };
+
+        const renderFrame = () => {
+          if (!document.getElementById("pf-canvas")) return;
+          tick++;
+          const isNight = pf.time >= 16 || pf.time < 4;
+          const isSunset = pf.time >= 13 && pf.time < 16;
+
+          // Sky gradient
+          const skyGrad = ctx.createLinearGradient(0, 0, 0, 118);
+          if (pf.rain) { skyGrad.addColorStop(0, "#1e293b"); skyGrad.addColorStop(1, "#475569"); }
+          else if (isNight) { skyGrad.addColorStop(0, "#020617"); skyGrad.addColorStop(1, "#1e1b4b"); }
+          else if (isSunset) { skyGrad.addColorStop(0, "#7c2d12"); skyGrad.addColorStop(0.55, "#ea580c"); skyGrad.addColorStop(1, "#fbbf24"); }
+          else { skyGrad.addColorStop(0, "#0284c7"); skyGrad.addColorStop(1, "#7dd3fc"); }
+          ctx.fillStyle = skyGrad; ctx.fillRect(0, 0, 640, 118);
+
+          // Twinkling stars at night
+          if (isNight && !pf.rain) {
+            for (let i = 0; i < 24; i++) {
+              const sx = (i * 53 + 17) % 620, sy = (i * 29 + 9) % 86;
+              if ((tick + i * 7) % 30 < 22) px(sx, sy, 3, 3, "#fef9c3");
+            }
+          }
+
+          // Sun or Moon
+          const orbX = isNight ? 540 : 72;
+          px(orbX - 4, 20, 34, 34, isNight ? "rgba(254,240,138,0.22)" : "rgba(253,224,71,0.28)");
+          px(orbX, 24, 26, 26, isNight ? "#fef08a" : "#fde047");
+          px(orbX + 4, 28, 8, 8, "#ffffff");
+
+          // Pixel clouds drifting
+          for (let c = 0; c < 4; c++) {
+            const cx = ((c * 175 + tick * 0.25) % 720) - 70;
+            const cy = 22 + (c % 2) * 20;
+            const col = pf.rain ? "#64748b" : (isNight ? "rgba(148,163,184,0.28)" : "rgba(255,255,255,0.88)");
+            px(cx + 12, cy, 36, 12, col);
+            px(cx, cy + 8, 60, 12, col);
+          }
+
+          // Distant rolling pixel hills
+          px(0, 96, 640, 26, isNight ? "#14532d" : "#15803d");
+          px(40, 86, 160, 18, isNight ? "#166534" : "#16a34a");
+          px(340, 82, 220, 22, isNight ? "#166534" : "#16a34a");
+
+          // Red Pixel Barn with chimney smoke!
+          px(490, 58, 76, 52, isNight ? "#7f1d1d" : "#b91c1c");
+          px(482, 50, 92, 12, isNight ? "#450a0a" : "#7f1d1d");
+          px(496, 40, 64, 12, isNight ? "#450a0a" : "#991b1b");
+          px(546, 30, 10, 18, "#57534e");
+          // Chimney smoke puffs
+          for (let s = 0; s < 3; s++) {
+            const sy = 22 - ((tick * 0.4 + s * 10) % 24);
+            px(548 + s * 4, sy, 8, 8, "rgba(226,232,240,0.45)");
+          }
+          // Barn door + window
+          px(516, 78, 24, 32, "#451a03");
+          px(526, 78, 4, 32, "#78350f");
+          px(520, 60, 16, 10, isNight ? "#fde047" : "#bae6fd");
+
+          // Pixel Trees
+          [26, 76, 584].forEach((tx, idx) => {
+            px(tx + 10, 84, 10, 28, "#78350f");
+            px(tx - 4, 62, 38, 26, isNight ? "#14532d" : "#15803d");
+            px(tx + 2, 50, 26, 18, isNight ? "#166534" : "#22c55e");
+            if (idx === 1) px(tx + 8, 66, 6, 6, "#f43f5e");
+          });
+
+          // Main textured pixel grass
+          px(0, 114, 640, 306, isNight ? "#14532d" : "#22c55e");
+          for (let i = 0; i < 42; i++) {
+            const gx = (i * 47 + 12) % 624, gy = 122 + (i * 31) % 288;
+            px(gx, gy, 6, 4, isNight ? "#166534" : "#4ade80");
+            if (i % 6 === 0) px(gx + 2, gy - 4, 4, 4, i % 12 === 0 ? "#fde047" : "#f472b6");
+          }
+
+          // Wooden Fence with shadow
+          px(0, 118, 640, 4, "rgba(0,0,0,0.22)");
+          for (let fx = 10; fx < 640; fx += 32) {
+            px(fx, 98, 10, 22, "#92400e");
+            px(fx + 2, 98, 4, 22, "#b45309");
+          }
+          px(0, 104, 640, 5, "#b45309");
+          px(0, 112, 640, 4, "#78350f");
+
+          // Cute Pixel Chicken walking!
+          chicken.x += chicken.dir * 0.45;
+          if (chicken.x > 440 || chicken.x < 90) chicken.dir *= -1;
+          const cy = chicken.y + (tick % 16 < 8 ? 0 : -2);
+          px(chicken.x, cy, 14, 10, "#ffffff");
+          px(chicken.x + (chicken.dir > 0 ? 10 : -2), cy - 6, 8, 8, "#ffffff");
+          px(chicken.x + (chicken.dir > 0 ? 16 : -5), cy - 3, 4, 3, "#f59e0b");
+          px(chicken.x + (chicken.dir > 0 ? 12 : 0), cy - 9, 4, 3, "#ef4444");
+          px(chicken.x + 3, cy + 10, 2, 4, "#f59e0b");
+          px(chicken.x + 9, cy + 10, 2, 4, "#f59e0b");
+
+          // Scarecrow if owned
+          if (pf.scarecrow) {
+            px(592, 138, 8, 38, "#78350f");
+            px(576, 150, 40, 6, "#92400e");
+            px(584, 148, 24, 20, "#6366f1");
+            px(586, 126, 20, 18, "#f59e0b");
+            px(582, 122, 28, 6, "#451a03");
+            px(590, 132, 3, 3, "#111"); px(599, 132, 3, 3, "#111");
+          }
+
+          // 5x4 Detailed Soil Plots
           pf.plots.forEach((p, idx) => {
             const col = idx % 5, row = Math.floor(idx / 5);
-            const x = 24 + col * 72, y = 80 + row * 58;
-            ctx.fillStyle = p.watered ? "#451a03" : "#78350f";
-            ctx.fillRect(x, y, 60, 46);
-            ctx.strokeStyle = p.golden ? "#fde047" : "#292524";
-            ctx.lineWidth = p.golden ? 3 : 2;
-            ctx.strokeRect(x, y, 60, 46);
-            if (p.crop) {
-              const s = SEEDS[p.crop];
-              if (p.stage === 1) {
-                ctx.fillStyle = "#4ade80";
-                ctx.fillRect(x + 26, y + 26, 8, 12);
-                ctx.fillRect(x + 20, y + 22, 8, 6);
-              } else if (p.stage === 2) {
-                ctx.fillStyle = "#16a34a";
-                ctx.fillRect(x + 24, y + 16, 12, 22);
-                ctx.fillRect(x + 16, y + 20, 28, 8);
-              } else if (p.stage >= 3) {
-                ctx.fillStyle = "#15803d";
-                ctx.fillRect(x + 24, y + 18, 12, 20);
-                ctx.fillStyle = p.golden ? "#fde047" : s.color;
-                ctx.fillRect(x + 16, y + 8, 28, 18);
-                ctx.fillStyle = "#ffffff";
-                ctx.fillRect(x + 20, y + 12, 5, 5);
-              }
+            const x = 52 + col * 104, y = 152 + row * 64;
+            // Wooden border + shadow
+            px(x + 3, y + 4, 84, 52, "rgba(0,0,0,0.28)");
+            px(x - 2, y - 2, 86, 54, p.golden ? "#fde047" : (hoverPlot === idx ? "#ffffff" : "#78350f"));
+            px(x, y, 82, 50, p.watered ? "#451a03" : "#92400e");
+            // Furrows
+            for (let r = 0; r < 3; r++) px(x + 6, y + 10 + r * 14, 70, 5, p.watered ? "#291002" : "#78350f");
+            if (p.crop) drawCropSprite(p, x, y);
+            if (p.crop && p.stage >= 3) {
+              const bounce = Math.sin(tick * 0.16) * 2;
+              px(x + 32, y - 10 + bounce, 18, 12, p.golden ? "#facc15" : "#22c55e");
+              px(x + 38, y - 7 + bounce, 6, 6, "#ffffff");
             }
           });
-          // Rain drops
+
+          // Rain effect
           if (pf.rain) {
-            ctx.fillStyle = "rgba(186,230,253,0.7)";
-            for (let i = 0; i < 30; i++) {
-              const rx = (i * 37 + pf.time * 13) % 400;
-              const ry = (i * 29 + pf.time * 23) % 320;
-              ctx.fillRect(rx, ry, 2, 10);
+            ctx.fillStyle = "rgba(186,230,253,0.65)";
+            for (let i = 0; i < 45; i++) {
+              const rx = (i * 37 + tick * 5) % 640;
+              const ry = (i * 29 + tick * 9) % 420;
+              ctx.fillRect(rx, ry, 2, 12);
             }
           }
+
+          // Particles
+          for (let i = particles.length - 1; i >= 0; i--) {
+            const pt = particles[i];
+            pt.x += pt.vx; pt.y += pt.vy; pt.vy += 0.12; pt.life--;
+            px(pt.x, pt.y, 5, 5, pt.color);
+            if (pt.life <= 0) particles.splice(i, 1);
+          }
+
+          // Floating texts
+          ctx.font = "bold 14px monospace";
+          ctx.textAlign = "center";
+          for (let i = floatTexts.length - 1; i >= 0; i--) {
+            const ft = floatTexts[i];
+            ft.y -= 0.7; ft.life--;
+            ctx.fillStyle = "rgba(0,0,0,0.6)"; ctx.fillText(ft.text, ft.x + 1, ft.y + 1);
+            ctx.fillStyle = ft.color; ctx.fillText(ft.text, ft.x, ft.y);
+            if (ft.life <= 0) floatTexts.splice(i, 1);
+          }
+
           const skyEl = document.getElementById("pf-sky");
-          if (skyEl) skyEl.textContent = `${pf.rain ? '🌧️ Chuva' : (isNight ? '🌙 Noite' : '☀️ Dia')} • Dia ${pf.day}`;
+          if (skyEl) skyEl.textContent = `${pf.rain ? '🌧️ Chuva' : (isNight ? '🌙 Noite' : (isSunset ? '🌅 Tarde' : '☀️ Dia'))} • Dia ${pf.day}`;
           const gEl = document.getElementById("pf-gold"); if (gEl) gEl.textContent = pf.gold;
           const hEl = document.getElementById("pf-harv"); if (hEl) hEl.textContent = pf.harvested;
+
+          farmRaf = requestAnimationFrame(renderFrame);
         };
 
-        canvas.onclick = (e) => {
+        const getPlotAt = (e) => {
           const rect = canvas.getBoundingClientRect();
-          const cx = (e.clientX - rect.left) * (400 / rect.width);
-          const cy = (e.clientY - rect.top) * (320 / rect.height);
-          pf.plots.forEach((p, idx) => {
+          const cx = (e.clientX - rect.left) * (640 / rect.width);
+          const cy = (e.clientY - rect.top) * (420 / rect.height);
+          for (let idx = 0; idx < pf.plots.length; idx++) {
             const col = idx % 5, row = Math.floor(idx / 5);
-            const x = 24 + col * 72, y = 80 + row * 58;
-            if (cx >= x && cx <= x + 60 && cy >= y && cy <= y + 46) {
-              if (!p.crop) {
-                const s = SEEDS[pf.seed];
-                if (pf.gold < s.cost) return showToast("Ouro insuficiente!");
-                pf.gold -= s.cost;
-                p.crop = pf.seed; p.stage = 1; p.watered = pf.sprinkler || pf.rain; p.golden = false;
-              } else if (p.stage >= 3) {
-                const s = SEEDS[p.crop];
-                const gain = p.golden ? s.sell * 3 : s.sell;
-                pf.gold += gain; pf.harvested++;
-                showToast(p.golden ? `✨ COLHEITA DOURADA! +${gain}🪙` : `${s.icon} +${gain}🪙`);
-                p.crop = null; p.stage = 0; p.watered = false; p.golden = false;
-              } else if (!p.watered) {
-                p.watered = true;
-              }
-              saveDB(); drawFarm();
-            }
-          });
+            const x = 52 + col * 104, y = 152 + row * 64;
+            if (cx >= x && cx <= x + 82 && cy >= y && cy <= y + 50) return idx;
+          }
+          return -1;
         };
 
-        drawFarm();
+        canvas.onmousemove = (e) => { hoverPlot = getPlotAt(e); };
+        canvas.onmouseleave = () => { hoverPlot = -1; };
+        canvas.onclick = (e) => {
+          const idx = getPlotAt(e);
+          if (idx < 0) return;
+          const p = pf.plots[idx];
+          const col = idx % 5, row = Math.floor(idx / 5);
+          const pxCenter = 92 + col * 104, pyCenter = 176 + row * 64;
+          if (!p.crop) {
+            const s = SEEDS[pf.seed];
+            if (pf.gold < s.cost) return showToast("Ouro insuficiente!");
+            pf.gold -= s.cost;
+            p.crop = pf.seed; p.stage = 1; p.watered = pf.sprinkler || pf.rain; p.golden = false;
+            spawnFx(pxCenter, pyCenter, "#4ade80", 6);
+          } else if (p.stage >= 3) {
+            const s = SEEDS[p.crop];
+            const gain = p.golden ? s.sell * 3 : s.sell;
+            pf.gold += gain; pf.harvested++;
+            spawnFx(pxCenter, pyCenter, p.golden ? "#fde047" : "#4ade80", 12);
+            spawnText(pxCenter, pyCenter - 10, p.golden ? `✨ +${gain}🪙` : `+${gain}🪙`, p.golden ? "#fde047" : "#86efac");
+            p.crop = null; p.stage = 0; p.watered = false; p.golden = false;
+          } else if (!p.watered) {
+            p.watered = true;
+            spawnFx(pxCenter, pyCenter, "#38bdf8", 8);
+          }
+          saveDB();
+        };
+
+        renderFrame();
         farmLoop = setInterval(() => {
           if (!document.getElementById("pf-canvas")) { clearInterval(farmLoop); return; }
           pf.time++;
@@ -1781,7 +2112,7 @@
               }
             }
           });
-          saveDB(); drawFarm();
+          saveDB();
         }, 1800);
       } else if (gameTab === "creator") {
         body.innerHTML = `
