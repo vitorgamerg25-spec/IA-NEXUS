@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>NEXUS AI — Superplataforma Digital</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%236366f1'/%3E%3Cstop offset='100%25' stop-color='%239333ea'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M32 14l3.8 11.2L47 29l-11.2 3.8L32 44l-3.8-11.2L17 29l11.2-3.8z' fill='none' stroke='%23ffffff' stroke-width='3' stroke-linejoin='round'/%3E%3Cpath d='M46 14v8M42 18h8M18 42v6M15 45h6' stroke='%23ffffff' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <link rel="manifest" href="/manifest.json" />
+  <meta name="theme-color" content="#6366f1" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -73,6 +75,97 @@
       --glass-highlight: rgba(255, 255, 255, 0.16);
       --accent: #a1a1aa;
       --accent-soft: rgba(161, 161, 170, 0.18);
+    }
+    /* Temas de Datas Comemorativas */
+    [data-theme="natal"] {
+      --bg-primary: #0a1410;
+      --bg-secondary: rgba(20, 12, 16, 0.66);
+      --bg-card: rgba(220, 38, 38, 0.08);
+      --bg-hover: rgba(16, 185, 129, 0.14);
+      --border-subtle: rgba(252, 165, 165, 0.18);
+      --glass-highlight: rgba(254, 240, 138, 0.32);
+      --accent: #ef4444;
+      --accent-soft: rgba(239, 68, 68, 0.22);
+    }
+    [data-theme="anonovo"] {
+      --bg-primary: #09090b;
+      --bg-secondary: rgba(20, 18, 12, 0.68);
+      --bg-card: rgba(245, 158, 11, 0.07);
+      --bg-hover: rgba(251, 191, 36, 0.14);
+      --border-subtle: rgba(253, 224, 71, 0.2);
+      --glass-highlight: rgba(254, 249, 195, 0.36);
+      --accent: #f59e0b;
+      --accent-soft: rgba(245, 158, 11, 0.22);
+    }
+    [data-theme="halloween"] {
+      --bg-primary: #0f0714;
+      --bg-secondary: rgba(28, 12, 36, 0.66);
+      --bg-card: rgba(249, 115, 22, 0.07);
+      --bg-hover: rgba(168, 85, 247, 0.15);
+      --border-subtle: rgba(251, 146, 60, 0.2);
+      --glass-highlight: rgba(253, 186, 116, 0.3);
+      --accent: #f97316;
+      --accent-soft: rgba(249, 115, 22, 0.22);
+    }
+    [data-theme="carnaval"] {
+      --bg-primary: #120824;
+      --bg-secondary: rgba(30, 12, 54, 0.62);
+      --bg-card: rgba(236, 72, 153, 0.08);
+      --bg-hover: rgba(45, 212, 191, 0.14);
+      --border-subtle: rgba(244, 114, 182, 0.22);
+      --glass-highlight: rgba(253, 224, 71, 0.34);
+      --accent: #ec4899;
+      --accent-soft: rgba(236, 72, 153, 0.24);
+    }
+    [data-theme="namorados"] {
+      --bg-primary: #17060d;
+      --bg-secondary: rgba(42, 10, 24, 0.64);
+      --bg-card: rgba(244, 63, 94, 0.08);
+      --bg-hover: rgba(251, 113, 133, 0.15);
+      --border-subtle: rgba(253, 164, 175, 0.22);
+      --glass-highlight: rgba(255, 228, 230, 0.34);
+      --accent: #f43f5e;
+      --accent-soft: rgba(244, 63, 94, 0.24);
+    }
+    [data-theme="pascoa"] {
+      --bg-primary: #0f111f;
+      --bg-secondary: rgba(24, 26, 46, 0.64);
+      --bg-card: rgba(167, 139, 250, 0.08);
+      --bg-hover: rgba(52, 211, 153, 0.14);
+      --border-subtle: rgba(196, 181, 253, 0.22);
+      --glass-highlight: rgba(233, 213, 255, 0.34);
+      --accent: #a78bfa;
+      --accent-soft: rgba(167, 139, 250, 0.24);
+    }
+    /* Polimento geral: scrollbars, partículas sazonais e toast */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.16); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+    #seasonal-fx { position: fixed; inset: 0; pointer-events: none; z-index: 1; overflow: hidden; }
+    .fx-particle {
+      position: absolute; top: -24px; opacity: 0.72;
+      animation: fxFall linear infinite; user-select: none;
+    }
+    @keyframes fxFall {
+      0% { transform: translateY(-24px) rotate(0deg); opacity: 0; }
+      15% { opacity: 0.75; }
+      85% { opacity: 0.75; }
+      100% { transform: translateY(105vh) rotate(360deg); opacity: 0; }
+    }
+    #nexus-toast {
+      position: fixed; bottom: 24px; right: 24px; z-index: 9999;
+      padding: 12px 18px; border-radius: 14px; font-size: 12px; font-weight: 600;
+      background: rgba(15, 17, 28, 0.92); color: #fff; border: 1px solid var(--glass-highlight);
+      backdrop-filter: blur(16px); box-shadow: 0 14px 36px rgba(0,0,0,0.45);
+      transform: translateY(18px); opacity: 0; pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+    #nexus-toast.show { opacity: 1; transform: translateY(0); }
+    @media print {
+      body * { visibility: hidden !important; }
+      #cv-print-area, #cv-print-area * { visibility: visible !important; }
+      #cv-print-area { position: fixed; inset: 0; background: #fff !important; color: #111 !important; padding: 32px; border: none !important; box-shadow: none !important; }
     }
     [data-accent="indigo"] { --accent: #6366f1; --accent-soft: rgba(99, 102, 241, 0.16); }
     [data-accent="emerald"] { --accent: #10b981; --accent-soft: rgba(16, 185, 129, 0.16); }
@@ -180,6 +273,8 @@
   </style>
 </head>
 <body class="min-h-screen">
+  <div id="seasonal-fx"></div>
+  <div id="nexus-toast"></div>
 
   <!-- AUTH SCREEN -->
   <div id="auth-screen" class="hidden min-h-screen flex items-center justify-center p-4">
@@ -295,6 +390,9 @@
         </div>
 
         <div class="flex items-center gap-2">
+          <button id="btn-install-pwa" onclick="installPWA()" class="hidden inline-flex items-center gap-1.5 text-[11px] font-semibold px-3 py-1.5 rounded-full border hover:bg-[var(--bg-hover)] text-[var(--text-primary)]" title="Instalar NEXUS AI como aplicativo">
+            📲 Instalar App
+          </button>
           <button id="btn-pro-badge" onclick="openProModal()" class="inline-flex items-center gap-1.5 text-[11px] font-semibold px-3 py-1.5 rounded-full btn-primary">
             👑 Assinar PRO
           </button>
@@ -445,6 +543,8 @@
       transactions: [],
       financeGoals: [],
       debts: [],
+      creditCards: [],
+      aiMode: "geral",
       subjects: [],
       flashcards: [],
       exams: [],
@@ -869,12 +969,19 @@
                     <div class="max-w-[82%] rounded-2xl px-4 py-2.5 text-sm prose-nexus ${m.role === 'user' ? 'btn-primary' : 'bg-[var(--bg-primary)] border'}">
                       ${m.attNames?.length ? `<div class="text-[11px] opacity-80 mb-1">📎 ${m.attNames.join(", ")}</div>` : ""}
                       ${m.role === 'assistant' ? marked.parse(m.content) : esc(m.content)}
-                      ${m.role === 'assistant' ? `<div class="mt-2 pt-1.5 border-t flex justify-end"><button type="button" onclick="navigator.clipboard?.writeText(db.conversations.find(c=>c.id===activeConvId).messages[${idx}].content);this.textContent='Copiado ✓'" class="text-[10px] text-[var(--text-secondary)] hover:text-[var(--accent)]">Copiar</button></div>` : ""}
+                      ${m.role === 'assistant' ? `<div class="mt-2 pt-1.5 border-t flex justify-end gap-3"><button type="button" onclick="speakText(db.conversations.find(c=>c.id===activeConvId).messages[${idx}].content)" class="text-[10px] text-[var(--text-secondary)] hover:text-[var(--accent)]">🔊 Ouvir</button><button type="button" onclick="navigator.clipboard?.writeText(db.conversations.find(c=>c.id===activeConvId).messages[${idx}].content);showToast('Resposta copiada!')" class="text-[10px] text-[var(--text-secondary)] hover:text-[var(--accent)]">Copiar</button></div>` : ""}
                     </div>
                   </div>
                 `).join("")}
             </div>
             <form id="ai-form" class="p-3 border-t bg-[var(--bg-secondary)] space-y-2">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex flex-wrap gap-1">
+                  ${[["geral","✨ Geral"],["rapido","⚡ Rápido"],["criativo","🎨 Criativo"],["programador","💻 Código"],["professor","🎓 Professor"]].map(([id, lbl]) => `
+                    <button type="button" onclick="db.aiMode='${id}';saveDB();renderPage('ai')" class="px-2.5 py-1 rounded-lg text-[10px] font-semibold border transition ${(db.aiMode||'geral')===id ? 'bg-[var(--accent-soft)] text-[var(--accent)] border-[var(--accent)]' : 'text-[var(--text-secondary)] hover:bg-[var(--bg-hover)]'}">${lbl}</button>
+                  `).join("")}
+                </div>
+              </div>
               <div id="ai-att-bar" class="flex flex-wrap gap-1.5">
                 ${pendingAttachments.map((a, i) => `<span class="text-[11px] px-2 py-1 rounded-lg bg-[var(--accent-soft)] text-[var(--accent)]">📎 ${a.name} <button type="button" onclick="pendingAttachments.splice(${i},1);renderPage('ai')">✕</button></span>`).join("")}
               </div>
@@ -883,7 +990,10 @@
                   <i data-lucide="paperclip" class="w-4 h-4"></i>
                   <input id="ai-file-in" type="file" multiple class="hidden" />
                 </label>
-                <input id="ai-input" type="text" placeholder="Digite sua mensagem..." class="input-field flex-1" />
+                <button type="button" id="ai-mic-btn" onclick="startVoiceInput('ai-input', 'ai-mic-btn')" class="p-2.5 rounded-xl border hover:bg-[var(--bg-hover)] text-[var(--text-secondary)]" title="Falar por voz (Português)">
+                  <i data-lucide="mic" class="w-4 h-4"></i>
+                </button>
+                <input id="ai-input" type="text" placeholder="Digite ou fale sua mensagem..." class="input-field flex-1" />
                 <button type="submit" class="btn-primary px-4 rounded-xl text-xs font-semibold">Enviar</button>
               </div>
             </form>
@@ -919,7 +1029,14 @@
         target.messages.push({ role: "user", content: text || "Analise os arquivos enviados.", attNames: atts.map(a => a.name) });
         saveDB(); renderPage("ai");
         try {
-          const reply = await callGemini({ prompt: text, attachments: atts });
+          const modePrompts = {
+            geral: "Você é o NEXUS AI, assistente completo e prestativo em português brasileiro.",
+            rapido: "Você é o NEXUS AI em modo Rápido. Responda em português brasileiro de forma ultra-direta, objetiva e em poucos tópicos.",
+            criativo: "Você é o NEXUS AI em modo Criativo. Responda em português brasileiro com ideias originais, envolventes e criativas.",
+            programador: "Você é o NEXUS AI em modo Programador Sênior. Responda em português brasileiro com código limpo, boas práticas e explicações técnicas claras.",
+            professor: "Você é o NEXUS AI em modo Professor. Explique passo a passo em português brasileiro de forma didática, com exemplos práticos."
+          };
+          const reply = await callGemini({ prompt: text, system: modePrompts[db.aiMode || "geral"], attachments: atts });
           target.messages.push({ role: "assistant", content: reply });
         } catch (err) {
           target.messages.push({ role: "assistant", content: "⚠️ " + err.message });
@@ -942,7 +1059,7 @@
             <button onclick="exportFinancesCSV()" class="px-3 py-1 rounded-xl border text-[11px] hover:bg-[var(--bg-hover)]">⬇ Exportar CSV</button>
           </div>
           <div class="flex flex-wrap gap-1 bg-[var(--bg-secondary)] p-1 rounded-xl border text-xs">
-            ${[["overview","Visão Geral"],["tx","Transações"],["accounts","Contas"],["goals","Metas"],["debts","Dívidas"],["ai","IA Financeira"]].map(([id, l]) => `
+            ${[["overview","Visão Geral"],["tx","Transações"],["accounts","Contas"],["cards","Cartões"],["goals","Metas"],["debts","Dívidas"],["ai","IA Financeira"]].map(([id, l]) => `
               <button onclick="finTab='${id}';renderPage('finances')" class="tab-btn px-3 py-1.5 rounded-lg ${finTab===id?'active':'text-[var(--text-secondary)]'}">${l}</button>
             `).join("")}
           </div>
@@ -955,7 +1072,61 @@
         <div id="fin-body"></div>
       `;
       const body = document.getElementById("fin-body");
-      if (finTab === "overview") {
+      } else if (finTab === "cards") {
+        db.creditCards = db.creditCards || [];
+        body.innerHTML = `
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <form id="cc-f" class="card p-5 space-y-3 h-fit">
+              <h3 class="font-semibold text-sm">Novo Cartão de Crédito</h3>
+              <input id="cc-n" placeholder="Nome (ex: Nubank Ultravioleta)" class="input-field w-full" required />
+              <input id="cc-l" type="number" step="0.01" placeholder="Limite total (R$)" class="input-field w-full" required />
+              <input id="cc-u" type="number" step="0.01" placeholder="Fatura atual (R$)" class="input-field w-full" value="0" required />
+              <div class="grid grid-cols-2 gap-2">
+                <input id="cc-c" type="number" min="1" max="31" placeholder="Dia fechamento" class="input-field w-full" value="5" />
+                <input id="cc-d" type="number" min="1" max="31" placeholder="Dia vencimento" class="input-field w-full" value="12" />
+              </div>
+              <button class="btn-primary w-full py-2 rounded-xl text-xs font-semibold">Cadastrar Cartão</button>
+            </form>
+            <div class="lg:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-4">
+              ${db.creditCards.map((c, i) => {
+                const pct = c.limit > 0 ? Math.min(100, Math.round((c.used / c.limit) * 100)) : 0;
+                const avail = Math.max(0, c.limit - c.used);
+                return `
+                  <div class="card p-5 space-y-3">
+                    <div class="flex justify-between items-start">
+                      <div>
+                        <p class="font-bold text-sm">💳 ${esc(c.name)}</p>
+                        <p class="text-[11px] text-[var(--text-secondary)]">Fecha dia ${c.closeDay || 5} • Vence dia ${c.dueDay || 12}</p>
+                      </div>
+                      <button onclick="db.creditCards.splice(${i},1);saveDB();renderPage('finances')" class="text-red-400 text-xs">✕</button>
+                    </div>
+                    <div class="flex justify-between text-xs">
+                      <span>Fatura: <strong class="text-rose-400">${fmtBRL(c.used)}</strong></span>
+                      <span>Disponível: <strong class="text-emerald-400">${fmtBRL(avail)}</strong></span>
+                    </div>
+                    <div class="h-2 rounded-full bg-[var(--bg-primary)] overflow-hidden">
+                      <div class="h-full rounded-full ${pct > 80 ? 'bg-rose-500' : 'bg-[var(--accent)]'}" style="width:${pct}%"></div>
+                    </div>
+                    <div class="flex gap-2 pt-1">
+                      <button onclick="const v=parseFloat(prompt('Valor da compra no cartão (R$):'));if(v>0){db.creditCards[${i}].used+=v;saveDB();showToast('Compra lançada na fatura!');renderPage('finances')}" class="flex-1 py-1.5 rounded-xl border text-[11px] hover:bg-[var(--bg-hover)]">+ Lançar Gasto</button>
+                      <button onclick="if(confirm('Zerar fatura atual deste cartão?')){db.creditCards[${i}].used=0;saveDB();showToast('Fatura paga!');renderPage('finances')}" class="px-3 py-1.5 rounded-xl bg-emerald-500/15 text-emerald-400 text-[11px] font-semibold">Pagar Fatura</button>
+                    </div>
+                  </div>`;
+              }).join("") || '<div class="card p-6 sm:col-span-2 text-xs text-[var(--text-secondary)]">Nenhum cartão cadastrado. Adicione seu cartão ao lado para acompanhar limite e faturas.</div>'}
+            </div>
+          </div>`;
+        document.getElementById("cc-f").onsubmit = (e) => {
+          e.preventDefault();
+          db.creditCards.push({
+            name: document.getElementById("cc-n").value.trim(),
+            limit: parseFloat(document.getElementById("cc-l").value) || 0,
+            used: parseFloat(document.getElementById("cc-u").value) || 0,
+            closeDay: parseInt(document.getElementById("cc-c").value) || 5,
+            dueDay: parseInt(document.getElementById("cc-d").value) || 12
+          });
+          saveDB(); showToast("Cartão cadastrado!"); renderPage("finances");
+        };
+      } else if (finTab === "overview") {
         body.innerHTML = `<div class="grid grid-cols-1 lg:grid-cols-2 gap-6"><div class="card p-5"><h3 class="text-sm font-semibold mb-3">Receitas vs Despesas</h3><div class="h-56"><canvas id="fc1"></canvas></div></div><div class="card p-5"><h3 class="text-sm font-semibold mb-3">Despesas por Categoria</h3><div class="h-56"><canvas id="fc2"></canvas></div></div></div>`;
         if (chart1) chart1.destroy(); if (chart2) chart2.destroy();
         chart1 = new Chart(document.getElementById("fc1"), { type: "bar", data: { labels: ["Receitas", "Despesas"], datasets: [{ data: [inc, exp], backgroundColor: ["#10b981", "#f43f5e"], borderRadius: 8 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } } });
@@ -1305,30 +1476,53 @@
         <h1 class="text-2xl font-bold">Estúdio de Criação</h1>
         <form id="st-gen" class="card p-5 flex flex-wrap gap-2">
           <select id="st-type" class="input-field text-xs">
-            <option>Texto</option><option>Apresentação em slides</option><option>Posts Redes Sociais</option>
+            <option>Texto</option><option>Imagem com IA</option><option>Currículo em PDF</option><option>Apresentação em slides</option><option>Posts Redes Sociais</option>
             <option>Ideias</option><option>Documento</option><option>Tabela</option><option>Código</option>
           </select>
-          <input id="st-p" placeholder="Descreva o que deseja criar..." class="input-field flex-1" required />
+          <input id="st-p" placeholder="Descreva o que deseja criar (ex: foto futurista, currículo de designer, post...)" class="input-field flex-1" required />
           <button class="btn-primary px-5 rounded-xl text-xs font-semibold">Gerar com IA</button>
         </form>
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
           ${db.studioItems.map((it, i) => `
             <div class="card p-5 space-y-2">
-              <div class="flex justify-between text-xs"><span class="text-[var(--accent)] font-bold">${it.type}</span><button onclick="db.studioItems.splice(${i},1);saveDB();renderPage('studio')" class="text-red-400">✕</button></div>
-              <p class="text-xs font-semibold">${it.prompt}</p>
-              <div class="p-3 rounded-xl bg-[var(--bg-primary)] border text-xs prose-nexus max-h-64 overflow-y-auto">${marked.parse(it.content)}</div>
+              <div class="flex justify-between text-xs">
+                <span class="text-[var(--accent)] font-bold">${esc(it.type)}</span>
+                <div class="flex items-center gap-2">
+                  ${it.type === 'Currículo em PDF' ? `<button onclick="printCV(${i})" class="px-2 py-0.5 rounded-lg bg-[var(--accent-soft)] text-[var(--accent)] text-[10px] font-semibold">🖨️ Baixar PDF</button>` : ''}
+                  ${it.imageUrl ? `<a href="${it.imageUrl}" target="_blank" download="nexus-ai-imagem.png" class="px-2 py-0.5 rounded-lg bg-emerald-500/15 text-emerald-400 text-[10px] font-semibold">⬇ Abrir/Baixar</a>` : ''}
+                  <button onclick="db.studioItems.splice(${i},1);saveDB();renderPage('studio')" class="text-red-400">✕</button>
+                </div>
+              </div>
+              <p class="text-xs font-semibold">${esc(it.prompt)}</p>
+              ${it.imageUrl
+                ? `<img src="${it.imageUrl}" alt="${esc(it.prompt)}" class="w-full rounded-xl border max-h-72 object-cover" />`
+                : `<div class="p-3 rounded-xl bg-[var(--bg-primary)] border text-xs prose-nexus max-h-64 overflow-y-auto">${marked.parse(it.content)}</div>`
+              }
             </div>
           `).join("")}
         </div>
+        <div id="cv-print-area" class="hidden"></div>
       `;
       document.getElementById("st-gen").onsubmit = async (e) => {
         e.preventDefault();
         const type = document.getElementById("st-type").value;
-        const prompt = document.getElementById("st-p").value;
+        const prompt = document.getElementById("st-p").value.trim();
         try {
-          const content = await callGemini({ prompt: `Crie (${type}) em português brasileiro sobre: ${prompt}` });
-          db.studioItems.unshift({ type, prompt, content });
-          saveDB(); renderPage("studio");
+          if (type === "Imagem com IA") {
+            showToast("Gerando imagem com IA...");
+            const engPrompt = await callGemini({ prompt: `Translate and enhance this image prompt into a concise English prompt for an AI image generator (return ONLY the English prompt, no quotes): ${prompt}` });
+            const seed = Math.floor(Math.random() * 999999);
+            const imageUrl = `https://image.pollinations.ai/prompt/${encodeURIComponent(engPrompt.trim())}?width=1024&height=1024&seed=${seed}&nologo=true`;
+            db.studioItems.unshift({ type, prompt, imageUrl, content: engPrompt });
+          } else if (type === "Currículo em PDF") {
+            showToast("Montando currículo profissional...");
+            const content = await callGemini({ prompt: `Crie um currículo profissional completo, bem estruturado em Markdown (Nome, Objetivo, Experiência, Formação, Habilidades e Contato) em português brasileiro com base nestas informações: ${prompt}` });
+            db.studioItems.unshift({ type, prompt, content });
+          } else {
+            const content = await callGemini({ prompt: `Crie (${type}) em português brasileiro sobre: ${prompt}` });
+            db.studioItems.unshift({ type, prompt, content });
+          }
+          saveDB(); showToast("Criado com sucesso!"); renderPage("studio");
         } catch (err) { alert(err.message); }
       };
     }
@@ -1451,6 +1645,27 @@
             <p class="text-xs text-[var(--text-secondary)] pt-2">Cor de destaque</p>
             <div class="flex flex-wrap gap-2">
               ${["indigo","emerald","violet","rose","amber","sky"].map(c=>`<button onclick="db.accent='${c}';saveDB();applyVisuals()" class="px-3 py-1.5 rounded-xl border text-xs capitalize ${db.accent===c?'bg-[var(--accent-soft)] text-[var(--accent)]':''}">${c}</button>`).join("")}
+            </div>
+            <div class="pt-3 border-t space-y-2">
+              <div class="flex items-center justify-between">
+                <p class="text-xs font-semibold">🎉 Temas de Datas Comemorativas</p>
+                <button onclick="applyAutoHolidayTheme()" class="text-[11px] text-[var(--accent)] hover:underline">Detectar data de hoje</button>
+              </div>
+              <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                ${[
+                  { id: "natal", label: "🎄 Natal", desc: "Vermelho, verde e neve" },
+                  { id: "anonovo", label: "🎆 Ano Novo", desc: "Preto, dourado e brilhos" },
+                  { id: "halloween", label: "🎃 Halloween", desc: "Roxo sombrio e laranja" },
+                  { id: "carnaval", label: "🎭 Carnaval", desc: "Cores vibrantes e confete" },
+                  { id: "namorados", label: "💖 Namorados", desc: "Rubi romântico e corações" },
+                  { id: "pascoa", label: "🐣 Páscoa", desc: "Lavanda e menta suave" }
+                ].map(t => `
+                  <button onclick="db.theme='${t.id}';saveDB();applyVisuals();showToast('Tema ${t.label} ativado!');renderPage('settings')" class="p-3 rounded-xl border text-left transition ${db.theme===t.id ? 'bg-[var(--accent-soft)] border-[var(--accent)]' : 'hover:bg-[var(--bg-hover)]'}">
+                    <p class="text-xs font-bold">${t.label}</p>
+                    <p class="text-[10px] text-[var(--text-secondary)] mt-0.5">${t.desc}</p>
+                  </button>
+                `).join("")}
+              </div>
             </div>
           </div>
 
@@ -1684,6 +1899,116 @@
       }
     });
     document.querySelectorAll(".nav-item").forEach(btn => btn.onclick = () => navigate(btn.dataset.page));
+
+    // ====== TOAST, VOZ, PDF, TEMAS COMEMORATIVOS & PWA ======
+    let toastTimer = null;
+    window.showToast = (msg) => {
+      const el = document.getElementById("nexus-toast");
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 2800);
+    };
+
+    window.speakText = (text) => {
+      if (!("speechSynthesis" in window)) return showToast("Seu navegador não suporta leitura por voz.");
+      window.speechSynthesis.cancel();
+      const clean = String(text || "").replace(/[#*`>_~]/g, "");
+      const u = new SpeechSynthesisUtterance(clean);
+      u.lang = "pt-BR";
+      window.speechSynthesis.speak(u);
+      showToast("🔊 Lendo resposta...");
+    };
+
+    window.startVoiceInput = (inputId, btnId) => {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) return showToast("Reconhecimento de voz não suportado neste navegador.");
+      const rec = new SR();
+      rec.lang = "pt-BR";
+      rec.interimResults = false;
+      const btn = document.getElementById(btnId);
+      if (btn) btn.classList.add("text-rose-400", "border-rose-400");
+      showToast("🎤 Pode falar...");
+      rec.onresult = (ev) => {
+        const transcript = ev.results[0][0].transcript;
+        const inp = document.getElementById(inputId);
+        if (inp) inp.value = (inp.value ? inp.value + " " : "") + transcript;
+      };
+      rec.onerror = () => showToast("Não foi possível captar o áudio.");
+      rec.onend = () => { if (btn) btn.classList.remove("text-rose-400", "border-rose-400"); };
+      rec.start();
+    };
+
+    window.printCV = (idx) => {
+      const item = db.studioItems[idx];
+      if (!item) return;
+      const area = document.getElementById("cv-print-area");
+      area.innerHTML = `<div style="font-family:Inter,sans-serif;max-width:760px;margin:0 auto;line-height:1.6;">${marked.parse(item.content)}</div>`;
+      area.classList.remove("hidden");
+      window.print();
+      area.classList.add("hidden");
+    };
+
+    function renderSeasonalFx() {
+      const box = document.getElementById("seasonal-fx");
+      if (!box) return;
+      const map = {
+        natal: ["❄️", "✨", "🎄"],
+        anonovo: ["✨", "🎆", "🥂"],
+        halloween: ["🎃", "✨", "🦇"],
+        carnaval: ["🎊", "✨", "🎭"],
+        namorados: ["💖", "✨", "💕"],
+        pascoa: ["🐣", "🌸", "✨"]
+      };
+      const icons = map[db.theme];
+      if (!icons) { box.innerHTML = ""; return; }
+      box.innerHTML = Array.from({ length: 18 }, (_, i) => {
+        const left = (i * 5.7 + Math.random() * 4) % 100;
+        const dur = 8 + (i % 7) * 2;
+        const delay = -(i * 1.3);
+        const size = 12 + (i % 3) * 4;
+        return `<span class="fx-particle" style="left:${left}%;font-size:${size}px;animation-duration:${dur}s;animation-delay:${delay}s">${icons[i % icons.length]}</span>`;
+      }).join("");
+    }
+
+    window.applyAutoHolidayTheme = () => {
+      const now = new Date();
+      const m = now.getMonth() + 1, d = now.getDate();
+      let t = "dark", label = "Padrão";
+      if (m === 12 && d >= 10 && d <= 27) { t = "natal"; label = "🎄 Natal"; }
+      else if ((m === 12 && d >= 28) || (m === 1 && d <= 5)) { t = "anonovo"; label = "🎆 Ano Novo"; }
+      else if (m === 2) { t = "carnaval"; label = "🎭 Carnaval"; }
+      else if (m === 4 && d <= 20) { t = "pascoa"; label = "🐣 Páscoa"; }
+      else if (m === 6 && d >= 5 && d <= 15) { t = "namorados"; label = "💖 Dia dos Namorados"; }
+      else if (m === 10 && d >= 20) { t = "halloween"; label = "🎃 Halloween"; }
+      db.theme = t; saveDB(); applyVisuals();
+      showToast(t === "dark" ? "Sem data comemorativa hoje — tema padrão mantido." : `Tema comemorativo ativado: ${label}!`);
+      if (currentPage === "settings") renderPage("settings");
+    };
+
+    const _origApplyVisuals = applyVisuals;
+    applyVisuals = function() {
+      _origApplyVisuals();
+      renderSeasonalFx();
+    };
+
+    let deferredPrompt = null;
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      document.getElementById("btn-install-pwa")?.classList.remove("hidden");
+    });
+    window.installPWA = async () => {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      document.getElementById("btn-install-pwa")?.classList.add("hidden");
+    };
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("/sw.js").catch(() => {});
+    }
 
     boot();
   </script>
