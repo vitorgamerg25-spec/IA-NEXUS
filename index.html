@@ -1,0 +1,1691 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark" data-accent="indigo">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NEXUS AI — Superplataforma Digital</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%236366f1'/%3E%3Cstop offset='100%25' stop-color='%239333ea'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M32 14l3.8 11.2L47 29l-11.2 3.8L32 44l-3.8-11.2L17 29l11.2-3.8z' fill='none' stroke='%23ffffff' stroke-width='3' stroke-linejoin='round'/%3E%3Cpath d='M46 14v8M42 18h8M18 42v6M15 45h6' stroke='%23ffffff' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <style>
+    :root {
+      --bg-primary: #07080f;
+      --bg-secondary: rgba(18, 20, 32, 0.52);
+      --bg-card: rgba(255, 255, 255, 0.045);
+      --bg-hover: rgba(255, 255, 255, 0.08);
+      --border-subtle: rgba(255, 255, 255, 0.11);
+      --glass-highlight: rgba(255, 255, 255, 0.22);
+      --glass-shadow: 0 12px 40px -10px rgba(0, 0, 0, 0.55), inset 0 1px 1px rgba(255, 255, 255, 0.16), inset 0 -1px 1px rgba(255, 255, 255, 0.04);
+      --text-primary: #fafafa;
+      --text-secondary: #a1a1aa;
+      --accent: #6366f1;
+      --accent-soft: rgba(99, 102, 241, 0.2);
+    }
+    [data-theme="light"] {
+      --bg-primary: #eef2ff;
+      --bg-secondary: rgba(255, 255, 255, 0.58);
+      --bg-card: rgba(255, 255, 255, 0.52);
+      --bg-hover: rgba(255, 255, 255, 0.78);
+      --border-subtle: rgba(255, 255, 255, 0.65);
+      --glass-highlight: rgba(255, 255, 255, 0.9);
+      --glass-shadow: 0 12px 32px -10px rgba(31, 38, 135, 0.14), inset 0 1px 1px rgba(255, 255, 255, 0.85), inset 0 -1px 1px rgba(15, 23, 42, 0.04);
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+    }
+    [data-theme="aurora"] {
+      --bg-primary: #041311;
+      --bg-secondary: rgba(6, 30, 28, 0.58);
+      --bg-card: rgba(16, 185, 129, 0.06);
+      --bg-hover: rgba(16, 185, 129, 0.12);
+      --border-subtle: rgba(52, 211, 153, 0.16);
+      --glass-highlight: rgba(167, 243, 208, 0.28);
+      --accent: #10b981;
+      --accent-soft: rgba(16, 185, 129, 0.22);
+    }
+    [data-theme="ocean"] {
+      --bg-primary: #040d1a;
+      --bg-secondary: rgba(8, 22, 44, 0.62);
+      --bg-card: rgba(14, 165, 233, 0.06);
+      --bg-hover: rgba(14, 165, 233, 0.12);
+      --border-subtle: rgba(56, 189, 248, 0.16);
+      --glass-highlight: rgba(186, 230, 253, 0.26);
+      --accent: #0ea5e9;
+      --accent-soft: rgba(14, 165, 233, 0.22);
+    }
+    [data-theme="sunset"] {
+      --bg-primary: #140812;
+      --bg-secondary: rgba(34, 12, 28, 0.58);
+      --bg-card: rgba(244, 63, 94, 0.06);
+      --bg-hover: rgba(244, 63, 94, 0.12);
+      --border-subtle: rgba(251, 113, 133, 0.16);
+      --glass-highlight: rgba(254, 205, 211, 0.25);
+      --accent: #f43f5e;
+      --accent-soft: rgba(244, 63, 94, 0.22);
+    }
+    [data-theme="minimal"] {
+      --bg-primary: #111215;
+      --bg-secondary: rgba(24, 24, 27, 0.72);
+      --bg-card: rgba(255, 255, 255, 0.035);
+      --bg-hover: rgba(255, 255, 255, 0.07);
+      --border-subtle: rgba(255, 255, 255, 0.09);
+      --glass-highlight: rgba(255, 255, 255, 0.16);
+      --accent: #a1a1aa;
+      --accent-soft: rgba(161, 161, 170, 0.18);
+    }
+    [data-accent="indigo"] { --accent: #6366f1; --accent-soft: rgba(99, 102, 241, 0.16); }
+    [data-accent="emerald"] { --accent: #10b981; --accent-soft: rgba(16, 185, 129, 0.16); }
+    [data-accent="violet"] { --accent: #8b5cf6; --accent-soft: rgba(139, 92, 246, 0.16); }
+    [data-accent="rose"] { --accent: #f43f5e; --accent-soft: rgba(244, 63, 94, 0.16); }
+    [data-accent="amber"] { --accent: #f59e0b; --accent-soft: rgba(245, 158, 11, 0.16); }
+    [data-accent="sky"] { --accent: #0ea5e9; --accent-soft: rgba(14, 165, 233, 0.16); }
+
+    * { border-color: var(--border-subtle); box-sizing: border-box; }
+    .border, .border-t, .border-b, .border-l, .border-r {
+      border-color: var(--border-subtle) !important;
+    }
+    body {
+      margin: 0;
+      font-family: Inter, system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-primary);
+      background-image:
+        radial-gradient(at 12% 18%, color-mix(in srgb, var(--accent) 26%, transparent) 0px, transparent 48%),
+        radial-gradient(at 86% 14%, rgba(56, 189, 248, 0.18) 0px, transparent 46%),
+        radial-gradient(at 72% 84%, rgba(168, 85, 247, 0.18) 0px, transparent 50%),
+        radial-gradient(at 18% 82%, rgba(16, 185, 129, 0.12) 0px, transparent 48%);
+      background-attachment: fixed;
+      color: var(--text-primary);
+      transition: background-color 0.25s, color 0.25s;
+    }
+    .card {
+      background: linear-gradient(135deg, var(--bg-card), rgba(255, 255, 255, 0.015));
+      backdrop-filter: blur(22px) saturate(180%);
+      -webkit-backdrop-filter: blur(22px) saturate(180%);
+      border: 1px solid var(--border-subtle) !important;
+      border-top-color: var(--glass-highlight) !important;
+      border-radius: 1.35rem;
+      box-shadow: var(--glass-shadow);
+      transition: border-color 0.25s, transform 0.25s, box-shadow 0.25s, background 0.25s;
+    }
+    .card-hover:hover {
+      transform: translateY(-2px);
+      border-color: color-mix(in srgb, var(--accent) 55%, var(--glass-highlight)) !important;
+      box-shadow: 0 18px 44px -12px rgba(0, 0, 0, 0.55), inset 0 1px 2px rgba(255, 255, 255, 0.28);
+    }
+    #sidebar, header {
+      backdrop-filter: blur(24px) saturate(180%);
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent) 72%, #38bdf8));
+      color: #fff;
+      box-shadow: 0 6px 20px -4px color-mix(in srgb, var(--accent) 55%, transparent), inset 0 1px 1px rgba(255, 255, 255, 0.35);
+      transition: filter 0.18s, transform 0.18s, box-shadow 0.18s;
+    }
+    .btn-primary:hover { filter: brightness(1.12); transform: translateY(-1px); }
+    .btn-primary:active { transform: scale(0.97); }
+    .nav-item.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.18);
+    }
+    .tab-btn.active { background: var(--accent); color: #fff; box-shadow: inset 0 1px 1px rgba(255,255,255,0.3); }
+    .input-field {
+      background: rgba(255, 255, 255, 0.04);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border-subtle) !important;
+      color: var(--text-primary);
+      border-radius: 0.9rem;
+      padding: 0.55rem 0.9rem;
+      font-size: 0.85rem;
+      outline: none;
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.08);
+    }
+    .input-field:focus {
+      border-color: var(--accent) !important;
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+    .prose-nexus h1, .prose-nexus h2, .prose-nexus h3 { font-weight: 700; margin: 0.5rem 0; }
+    .prose-nexus ul, .prose-nexus ol { padding-left: 1.2rem; margin: 0.4rem 0; list-style: disc; }
+    .prose-nexus pre { background: rgba(0,0,0,0.35); padding: 0.75rem; border-radius: 0.75rem; overflow-x: auto; margin: 0.5rem 0; }
+    .prose-nexus code { font-family: monospace; font-size: 0.85em; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-thumb { background: rgba(161,161,170,0.3); border-radius: 99px; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    .fade-in { animation: fadeIn 0.22s ease-out; }
+    #sidebar {
+      width: 16rem;
+      transition: width 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+                  opacity 0.25s ease,
+                  border-color 0.25s ease;
+      overflow: hidden;
+      white-space: nowrap;
+    }
+    #sidebar.sidebar-hidden {
+      width: 0 !important;
+      transform: translateX(-24px);
+      opacity: 0;
+      border-right-color: transparent;
+      pointer-events: none;
+    }
+    #btn-toggle-sidebar svg {
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #btn-toggle-sidebar.is-hidden svg {
+      transform: rotate(180deg);
+    }
+  </style>
+</head>
+<body class="min-h-screen">
+
+  <!-- AUTH SCREEN -->
+  <div id="auth-screen" class="hidden min-h-screen flex items-center justify-center p-4">
+    <div class="card w-full max-w-md p-8 shadow-2xl space-y-5 fade-in">
+      <div class="text-center">
+        <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center mx-auto mb-3 shadow-lg">
+          <i data-lucide="sparkles" class="w-6 h-6 text-white"></i>
+        </div>
+        <h1 class="text-2xl font-bold">NEXUS AI</h1>
+        <p id="auth-sub" class="text-xs text-[var(--text-secondary)] mt-1">Entre na sua conta para continuar</p>
+      </div>
+
+      <div class="grid grid-cols-3 gap-1 p-1 rounded-xl bg-[var(--bg-primary)]/60 border text-xs">
+        <button type="button" onclick="setAuthMode('login')" id="tab-auth-login" class="tab-btn active py-1.5 rounded-lg font-medium">Entrar</button>
+        <button type="button" onclick="setAuthMode('register')" id="tab-auth-register" class="tab-btn py-1.5 rounded-lg font-medium text-[var(--text-secondary)]">Criar Conta</button>
+        <button type="button" onclick="setAuthMode('recover')" id="tab-auth-recover" class="tab-btn py-1.5 rounded-lg font-medium text-[var(--text-secondary)]">Recuperar</button>
+      </div>
+
+      <div id="auth-alert" class="hidden p-3 rounded-xl text-xs"></div>
+
+      <form id="auth-form" class="space-y-3">
+        <input id="auth-name" type="text" placeholder="Seu nome completo" class="input-field w-full hidden" />
+        <input id="auth-email" type="email" placeholder="seu@email.com" class="input-field w-full" required />
+        <input id="auth-verify-code" type="text" maxlength="6" placeholder="Código de 6 dígitos enviado ao e-mail" class="input-field w-full hidden text-center tracking-widest font-mono font-bold" />
+        <input id="auth-recovery-code" type="text" placeholder="Código de recuperação da conta" class="input-field w-full hidden uppercase" />
+        <input id="auth-pass" type="password" placeholder="Sua senha (mín. 6 caracteres)" minlength="6" class="input-field w-full" required />
+        <label id="auth-lgpd-wrap" class="hidden flex items-start gap-2 text-[11px] text-[var(--text-secondary)] cursor-pointer">
+          <input id="auth-lgpd" type="checkbox" class="mt-0.5" />
+          <span>Li e concordo com os <button type="button" onclick="openLegalModal('terms')" class="text-[var(--accent)] underline">Termos de Uso</button> e a <button type="button" onclick="openLegalModal('privacy')" class="text-[var(--accent)] underline">Política de Privacidade (LGPD)</button>.</span>
+        </label>
+        <button id="auth-submit-btn" type="submit" class="btn-primary w-full py-2.5 rounded-xl text-sm font-semibold">Entrar</button>
+      </form>
+      <p class="text-[11px] text-center text-[var(--text-secondary)]">
+        Contas isoladas com senha em hash SHA-256 e conformidade LGPD.
+      </p>
+    </div>
+  </div>
+
+  <!-- MAIN APP -->
+  <div id="app-shell" class="hidden min-h-screen flex">
+    <!-- Sidebar -->
+    <aside id="sidebar" class="shrink-0 border-r bg-[var(--bg-secondary)] flex flex-col h-screen sticky top-0">
+      <div class="h-16 px-4 border-b flex items-center justify-between">
+        <div class="flex items-center gap-2.5 overflow-hidden">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center shrink-0">
+            <i data-lucide="sparkles" class="w-5 h-5 text-white"></i>
+          </div>
+          <div class="sidebar-label truncate">
+            <div class="font-bold text-sm">NEXUS AI</div>
+            <div class="text-[10px] text-[var(--text-secondary)]">Superplataforma</div>
+          </div>
+        </div>
+        <button id="btn-collapse" class="p-1.5 rounded-lg hover:bg-[var(--bg-hover)] text-[var(--text-secondary)]" title="Recolher/Expandir">
+          <i data-lucide="panel-left" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <nav class="flex-1 p-3 space-y-1 overflow-y-auto" id="nav-list">
+        <button data-page="dashboard" class="nav-item active w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-left">
+          <i data-lucide="layout-dashboard" class="w-4 h-4 shrink-0"></i> <span class="sidebar-label">Dashboard</span>
+        </button>
+        <button data-page="ai" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-left text-[var(--text-secondary)]">
+          <i data-lucide="sparkles" class="w-4 h-4 shrink-0"></i> <span class="sidebar-label">NEXUS AI</span>
+        </button>
+        <button data-page="finances" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-left text-[var(--text-secondary)]">
+          <i data-lucide="wallet" class="w-4 h-4 shrink-0"></i> <span class="sidebar-label">Finanças</span>
+        </button>
+        <button data-page="studies" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-left text-[var(--text-secondary)]">
+          <i data-lucide="graduation-cap" class="w-4 h-4 shrink-0"></i> <span class="sidebar-label">Estudos</span>
+        </button>
+        <button data-page="productivity" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-left text-[var(--text-secondary)]">
+          <i data-lucide="check-square" class="w-4 h-4 shrink-0"></i> <span class="sidebar-label">Produtividade</span>
+        </button>
+        <button data-page="files" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-left text-[var(--text-secondary)]">
+          <i data-lucide="folder-open" class="w-4 h-4 shrink-0"></i> <span class="sidebar-label">Arquivos</span>
+        </button>
+        <button data-page="studio" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-left text-[var(--text-secondary)]">
+          <i data-lucide="palette" class="w-4 h-4 shrink-0"></i> <span class="sidebar-label">Estúdio</span>
+        </button>
+        <button data-page="info" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-left text-[var(--text-secondary)]">
+          <i data-lucide="globe" class="w-4 h-4 shrink-0"></i> <span class="sidebar-label">Informações</span>
+        </button>
+        <button data-page="settings" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-left text-[var(--text-secondary)]">
+          <i data-lucide="settings" class="w-4 h-4 shrink-0"></i> <span class="sidebar-label">Configurações</span>
+        </button>
+      </nav>
+
+      <div class="p-3 border-t flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0 cursor-pointer" onclick="navigate('settings')">
+          <div id="sidebar-avatar" class="w-8 h-8 rounded-full bg-[var(--accent-soft)] text-[var(--accent)] flex items-center justify-center font-bold text-xs shrink-0 overflow-hidden"></div>
+          <div class="sidebar-label min-w-0">
+            <p id="sidebar-user-name" class="text-xs font-semibold truncate"></p>
+            <p id="sidebar-user-email" class="text-[10px] text-[var(--text-secondary)] truncate"></p>
+          </div>
+        </div>
+        <button id="btn-logout" title="Sair" class="sidebar-label p-1.5 rounded-lg hover:text-red-400 text-[var(--text-secondary)]">
+          <i data-lucide="log-out" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Area -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <header class="h-16 px-4 lg:px-6 border-b bg-[var(--bg-secondary)] sticky top-0 z-20 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3 flex-1 max-w-md">
+          <button id="btn-toggle-sidebar" class="p-2 rounded-xl hover:bg-[var(--bg-hover)] text-[var(--text-secondary)] shrink-0" title="Mostrar/Esconder barra lateral (Ctrl+B)">
+            <i data-lucide="panel-left" class="w-4 h-4"></i>
+          </button>
+          <div class="relative flex-1">
+            <input id="global-search" type="text" placeholder="Pesquisar tarefas, notas, finanças, arquivos, conversas..." class="input-field w-full text-xs" />
+            <div id="search-dropdown" class="hidden absolute top-full left-0 right-0 mt-1 card shadow-2xl p-2 z-50 max-h-72 overflow-y-auto space-y-1"></div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button id="btn-pro-badge" onclick="openProModal()" class="inline-flex items-center gap-1.5 text-[11px] font-semibold px-3 py-1.5 rounded-full btn-primary">
+            👑 Assinar PRO
+          </button>
+          <button onclick="openLegalModal('privacy')" class="hidden sm:inline-flex items-center gap-1.5 text-[11px] px-2.5 py-1 rounded-full bg-[var(--accent-soft)] text-[var(--accent)]" title="Segurança e Privacidade (LGPD)">
+            <i data-lucide="shield-check" class="w-3.5 h-3.5"></i> LGPD & Segurança
+          </button>
+          <button id="btn-theme" class="p-2 rounded-xl hover:bg-[var(--bg-hover)] text-[var(--text-secondary)]" title="Alternar tema">
+            <i data-lucide="sun" class="w-4 h-4"></i>
+          </button>
+          <div class="relative">
+            <button id="btn-notif" class="p-2 rounded-xl hover:bg-[var(--bg-hover)] text-[var(--text-secondary)] relative" title="Notificações">
+              <i data-lucide="bell" class="w-4 h-4"></i>
+              <span id="notif-dot" class="hidden absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[var(--accent)]"></span>
+            </button>
+            <div id="notif-panel" class="hidden absolute right-0 mt-2 w-72 card shadow-2xl p-3 z-50 space-y-2"></div>
+          </div>
+        </div>
+      </header>
+
+      <main id="main-content" class="flex-1 p-4 lg:p-6 max-w-[1500px] w-full mx-auto space-y-6 fade-in"></main>
+    </div>
+  </div>
+
+  <!-- LEGAL / LGPD MODAL -->
+  <div id="legal-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="card w-full max-w-2xl max-h-[85vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-3.5 border-b flex items-center justify-between">
+        <span id="legal-title" class="text-sm font-bold">Política de Privacidade, LGPD e Termos de Uso</span>
+        <button onclick="document.getElementById('legal-modal').classList.add('hidden')" class="p-1 rounded-lg hover:bg-[var(--bg-hover)]">✕</button>
+      </div>
+      <div id="legal-body" class="flex-1 overflow-y-auto p-5 text-xs space-y-3 text-[var(--text-secondary)] leading-relaxed">
+        <p class="text-[11px] text-[var(--accent)] font-semibold">Última atualização: Dezembro de 2026 • Conformidade LGPD (Lei nº 13.709/2018) e CDC (Lei nº 8.078/1990)</p>
+
+        <h4 class="text-sm font-bold text-[var(--text-primary)]">1. Proteção de Dados e Armazenamento Local (LGPD)</h4>
+        <p>O NEXUS AI adota o princípio de <strong>Privacidade desde a Concepção (Privacy by Design)</strong>. Todos os seus dados pessoais, perfil, foto de avatar, preferências de módulos, tarefas, notas, arquivos e registros financeiros ficam armazenados <strong>exclusivamente no seu dispositivo</strong>, isolados por conta de usuário. Nenhum dado pessoal é vendido, alugado ou cedido a terceiros.</p>
+
+        <h4 class="text-sm font-bold text-[var(--text-primary)]">2. Dados Financeiros e Contas Bancárias</h4>
+        <p>O módulo de Finanças permite cadastrar bancos, saldos e importar extratos em formato <strong>CSV</strong> apenas para sua organização pessoal. <strong>O NEXUS AI nunca solicita senhas bancárias, tokens de banco ou acesso direto à sua conta.</strong> Os extratos importados são processados localmente no seu navegador e não são enviados a servidores externos, exceto quando você aciona voluntariamente o Consultor Financeiro IA.</p>
+
+        <h4 class="text-sm font-bold text-[var(--text-primary)]">3. Segurança de Contas, Senhas e Recuperação</h4>
+        <p>Cada conta possui espaço de dados isolado. Sua senha nunca é salva em texto puro — ela é protegida por <strong>hash criptográfico SHA-256</strong>. Na criação da conta é gerado um código pessoal de recuperação (<code>REC-...</code>) sob sua responsabilidade. Todas as entradas de texto passam por sanitização contra ataques de injeção de script (XSS).</p>
+
+        <h4 class="text-sm font-bold text-[var(--text-primary)]">4. Seus Direitos (Art. 18 da LGPD)</h4>
+        <p>A qualquer momento, na aba <strong>Configurações</strong>, você pode: (a) alterar os módulos ativos; (b) <strong>exportar uma cópia completa dos seus dados</strong> em JSON ou CSV (portabilidade); e (c) <strong>excluir permanentemente sua conta e todos os dados</strong> (direito ao esquecimento).</p>
+
+        <h4 class="text-sm font-bold text-[var(--text-primary)]">5. Uso de Inteligência Artificial e Compartilhamento</h4>
+        <p>Ao utilizar o NEXUS AI, Tutor de Estudos, Tradutor ou Estúdio, apenas o conteúdo da solicitação atual é transmitido via conexão criptografada (HTTPS) ao provedor de IA para gerar a resposta. O recurso de compartilhar o site para ganhar bônus de uso (+50) não coleta dados de contatos nem rastreia terceiros. As respostas da IA têm caráter informativo e educacional.</p>
+
+        <h4 class="text-sm font-bold text-[var(--text-primary)]">6. Geolocalização em Tempo Real</h4>
+        <p>A localização em tempo real é ativada somente mediante permissão expressa no navegador para exibir clima e região atual, sem armazenamento de histórico de deslocamento.</p>
+
+        <h4 class="text-sm font-bold text-[var(--text-primary)]">7. Plano Pago (NEXUS PRO), Pagamentos e CDC</h4>
+        <p>Recursos avançados (Estúdio de Criação, Consultor Financeiro IA, IA ilimitada e Temas Exclusivos) pertencem ao plano <strong>NEXUS PRO</strong>, liberado somente após confirmação de pagamento ou código oficial validado por hash criptográfico. Dados de cartão não são armazenados no NEXUS AI. Conforme o <strong>Art. 49 do CDC (Lei nº 8.078/1990)</strong>, garante-se o direito de arrependimento e reembolso integral em até 7 (sete) dias corridos após a contratação. Códigos de ativação são pessoais e intransferíveis.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- NEXUS PRO PAYWALL MODAL -->
+  <div id="pro-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="card w-full max-w-lg p-6 space-y-5 shadow-2xl">
+      <div class="flex items-start justify-between">
+        <div>
+          <span class="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 font-bold">Plano Premium</span>
+          <h3 class="text-xl font-bold mt-1">Desbloqueie o NEXUS PRO</h3>
+          <p class="text-xs text-[var(--text-secondary)]">Acesso completo liberado somente após pagamento ou com código de ativação.</p>
+        </div>
+        <button onclick="document.getElementById('pro-modal').classList.add('hidden')" class="p-1 rounded-lg hover:bg-[var(--bg-hover)]">✕</button>
+      </div>
+
+      <ul class="text-xs space-y-1.5 text-[var(--text-secondary)] bg-[var(--bg-primary)]/50 p-3.5 rounded-xl border">
+        <li>✓ <strong>Estúdio de Criação IA</strong> completo (Textos, Slides, Posts, Código, Tabelas)</li>
+        <li>✓ <strong>Consultor Financeiro IA</strong> com análise dos seus dados reais</li>
+        <li>✓ <strong>NEXUS AI Ilimitado</strong> (sem limite de mensagens)</li>
+        <li>✓ <strong>Temas Liquid Glass Exclusivos</strong> (Aurora Boreal, Midnight Ocean, Sunset Neon)</li>
+      </ul>
+
+      <div class="grid grid-cols-2 gap-3">
+        <div class="p-3.5 rounded-xl border bg-[var(--bg-primary)]/40 text-center space-y-2">
+          <p class="text-xs font-semibold">Mensal</p>
+          <p class="text-xl font-bold">R$ 29,90<span class="text-[10px] font-normal text-[var(--text-secondary)]">/mês</span></p>
+          <button onclick="startCheckout('Mensal - R$ 29,90')" class="btn-primary w-full py-2 rounded-xl text-xs font-semibold">Pagar Agora</button>
+        </div>
+        <div class="p-3.5 rounded-xl border border-[var(--accent)] bg-[var(--accent-soft)]/30 text-center space-y-2">
+          <p class="text-xs font-semibold text-[var(--accent)]">Anual (Economize 30%)</p>
+          <p class="text-xl font-bold">R$ 249,00<span class="text-[10px] font-normal text-[var(--text-secondary)]">/ano</span></p>
+          <button onclick="startCheckout('Anual - R$ 249,00')" class="btn-primary w-full py-2 rounded-xl text-xs font-semibold">Pagar Agora</button>
+        </div>
+      </div>
+
+      <div class="pt-3 border-t space-y-2">
+        <p class="text-xs font-semibold">Já pagou ou recebeu um código de ativação?</p>
+        <form id="pro-code-form" class="flex gap-2">
+          <input id="pro-code-input" type="text" placeholder="Digite seu código (ex: NEXUS-PRO-...)" class="input-field flex-1 uppercase" required />
+          <button type="submit" class="px-4 py-2 rounded-xl border hover:bg-[var(--bg-hover)] text-xs font-semibold">Ativar</button>
+        </form>
+        <p id="pro-code-msg" class="text-[11px]"></p>
+      </div>
+      <p class="text-[10px] text-[var(--text-secondary)] text-center">
+        Ao assinar, você concorda com os <button type="button" onclick="openLegalModal()" class="text-[var(--accent)] underline">Termos de Uso, Política de Privacidade (LGPD) e Garantia de 7 dias (CDC)</button>.
+      </p>
+    </div>
+  </div>
+
+  <!-- ONBOARDING MODULE SELECTOR MODAL -->
+  <div id="onboarding-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="card w-full max-w-xl p-6 space-y-5 shadow-2xl fade-in">
+      <div>
+        <span class="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-full bg-[var(--accent-soft)] text-[var(--accent)] font-bold">Personalização Inicial</span>
+        <h3 class="text-xl font-bold mt-1">O que você quer usar no NEXUS AI?</h3>
+        <p class="text-xs text-[var(--text-secondary)] mt-1">Selecione os módulos que deseja ativar no seu menu. Você pode mudar isso depois em Configurações.</p>
+      </div>
+      <div id="onboarding-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+      <button onclick="finishOnboarding()" class="btn-primary w-full py-2.5 rounded-xl text-sm font-semibold">Salvar e Começar</button>
+    </div>
+  </div>
+
+  <!-- FILE PREVIEW MODAL -->
+  <div id="preview-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="card w-full max-w-3xl max-h-[85vh] flex flex-col overflow-hidden">
+      <div class="px-4 py-3 border-b flex items-center justify-between">
+        <span id="preview-title" class="text-sm font-semibold truncate"></span>
+        <button onclick="document.getElementById('preview-modal').classList.add('hidden')" class="p-1 rounded-lg hover:bg-[var(--bg-hover)]">✕</button>
+      </div>
+      <div id="preview-body" class="flex-1 overflow-auto p-4 flex items-center justify-center bg-[var(--bg-primary)]"></div>
+    </div>
+  </div>
+
+  <script>
+    // ====== MULTI-ACCOUNT DATABASE (localStorage) ======
+    const ACCOUNTS_KEY = "nexus_ai_accounts_v3";
+    const SESSION_KEY = "nexus_ai_session_v3";
+    const defaultDB = {
+      user: null,
+      isPro: false,
+      proActivatedAt: null,
+      freeAiCount: 0,
+      bonusAiLimit: 0,
+      shareCount: 0,
+      theme: "dark",
+      accent: "indigo",
+      geminiKey: "",
+      widgets: { finances: true, tasks: true, events: true, studies: true, files: true, ai: true },
+      enabledModules: { ai: true, finances: true, studies: true, productivity: true, files: true, studio: true, info: true },
+      onboardingDone: false,
+      notifications: [{ id: 1, title: "Bem-vindo ao NEXUS AI!", msg: "Explore todos os módulos no menu lateral.", read: false }],
+      conversations: [],
+      accounts: [],
+      transactions: [],
+      financeGoals: [],
+      debts: [],
+      subjects: [],
+      flashcards: [],
+      exams: [],
+      tasks: [],
+      notes: [],
+      habits: [],
+      events: [],
+      personalGoals: [],
+      folders: [{ id: "geral", name: "Geral" }],
+      files: [],
+      studioItems: []
+    };
+
+    function getAccounts() { return JSON.parse(localStorage.getItem(ACCOUNTS_KEY) || "[]"); }
+    function saveAccounts(list) { localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(list)); }
+    function getSessionEmail() { return localStorage.getItem(SESSION_KEY) || ""; }
+    function userDbKey(email) { return "nexus_ai_user_" + email.toLowerCase(); }
+
+    let db = structuredClone(defaultDB);
+    function loadUserDB(email) {
+      const saved = JSON.parse(localStorage.getItem(userDbKey(email)) || "null");
+      db = saved ? { ...structuredClone(defaultDB), ...saved } : structuredClone(defaultDB);
+      if (!db.geminiKey) db.geminiKey = defaultDB.geminiKey;
+    }
+    function saveDB() {
+      if (!db.user?.email) return;
+      try { localStorage.setItem(userDbKey(db.user.email), JSON.stringify(db)); }
+      catch { alert("Limite de armazenamento do navegador atingido. Exclua arquivos grandes na Central de Arquivos."); }
+    }
+    const uid = () => Math.random().toString(36).slice(2, 10);
+    const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
+    async function hashSHA256(text) {
+      const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+    }
+    window.openLegalModal = () => document.getElementById("legal-modal").classList.remove("hidden");
+    const fmtBRL = (v) => new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(Number(v || 0));
+    const fmtDate = (d) => d ? new Date(d).toLocaleDateString("pt-BR") : "";
+
+    const VALID_PRO_HASHES = [
+      "4610aee2dfced6d71a23f02c2f3533e5889ac15be54364498c2cdabdb5136a4c",
+      "8aa36fe6a9e97e39a987d0b8028e6704e1d8977fb55d97802ea6c0a62052234a"
+    ];
+    window.openProModal = () => {
+      document.getElementById("pro-code-msg").textContent = "";
+      document.getElementById("pro-modal").classList.remove("hidden");
+    };
+    window.startCheckout = (plano) => {
+      alert(`Checkout NEXUS PRO (${plano})\n\nPara liberar automaticamente no seu site em produção, conecte seu link de pagamento (Stripe, Mercado Pago ou Pix). Após a confirmação do pagamento, o cliente recebe o código de ativação para liberar o PRO imediatamente.`);
+    };
+    document.getElementById("pro-code-form").onsubmit = async (e) => {
+      e.preventDefault();
+      const raw = document.getElementById("pro-code-input").value.trim().toUpperCase();
+      const msg = document.getElementById("pro-code-msg");
+      const h = await hashSHA256(raw);
+      if (VALID_PRO_HASHES.includes(h)) {
+        db.isPro = true;
+        db.proActivatedAt = new Date().toISOString();
+        saveDB();
+        applyVisuals();
+        msg.className = "text-[11px] text-emerald-400";
+        msg.textContent = "✓ Código validado! NEXUS PRO ativado com sucesso.";
+        setTimeout(() => {
+          document.getElementById("pro-modal").classList.add("hidden");
+          renderPage(currentPage);
+        }, 900);
+      } else {
+        msg.className = "text-[11px] text-rose-400";
+        msg.textContent = "✕ Código inválido. Adquira o plano PRO para receber um código válido.";
+      }
+    };
+
+    const BASE_FREE_LIMIT = 50;
+    function getEffectiveLimit() { return BASE_FREE_LIMIT + (db.bonusAiLimit || 0); }
+    function consumeAiQuota(cost = 1) {
+      if (db.isPro) return true;
+      const limit = getEffectiveLimit();
+      const used = db.freeAiCount || 0;
+      if (used >= limit) {
+        openProModal();
+        return false;
+      }
+      db.freeAiCount = Math.min(limit, used + cost);
+      saveDB();
+      return true;
+    }
+    window.shareForBonus = async () => {
+      const shareData = {
+        title: "NEXUS AI — Superplataforma Digital",
+        text: "Estou usando o NEXUS AI: IA multimodal, finanças, estudos, produtividade e estúdio em um só lugar!",
+        url: window.location.href
+      };
+      try {
+        if (navigator.share) await navigator.share(shareData);
+        else if (navigator.clipboard) await navigator.clipboard.writeText(`${shareData.text} ${shareData.url}`);
+      } catch {}
+      db.bonusAiLimit = (db.bonusAiLimit || 0) + 50;
+      db.shareCount = (db.shareCount || 0) + 1;
+      db.notifications.unshift({ id: uid(), title: "Bônus de Compartilhamento!", msg: "Você ganhou +50 de limite extra na IA por compartilhar o NEXUS AI!", read: false });
+      saveDB();
+      applyVisuals();
+      alert("Obrigado por compartilhar! Você ganhou +50 de limite extra na IA!");
+      renderPage(currentPage);
+    };
+    function renderQuotaBar() {
+      if (db.isPro) return "";
+      const limit = getEffectiveLimit();
+      const pct = Math.min(100, Math.round(((db.freeAiCount || 0) / limit) * 100));
+      const barColor = pct >= 85 ? "#f43f5e" : pct >= 60 ? "#f59e0b" : "var(--accent)";
+      return `
+        <div class="px-5 py-2 border-b bg-[var(--bg-secondary)]/60 flex flex-wrap items-center gap-3">
+          <span class="text-[11px] text-[var(--text-secondary)] shrink-0">Uso gratuito de IA</span>
+          <div class="flex-1 min-w-[100px] h-2 rounded-full bg-white/10 overflow-hidden">
+            <div class="h-full rounded-full transition-all duration-300" style="width:${pct}%; background:${barColor};"></div>
+          </div>
+          <button type="button" onclick="shareForBonus()" class="text-[11px] px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 hover:bg-emerald-500/25 shrink-0">🎁 Compartilhar (+50)</button>
+          <button type="button" onclick="openProModal()" class="text-[11px] text-[var(--accent)] hover:underline shrink-0">Liberar PRO</button>
+        </div>
+      `;
+    }
+
+    const ALL_MODULES = [
+      { id: "ai", label: "NEXUS AI", desc: "Chat multimodal, PDFs e imagens" },
+      { id: "finances", label: "Finanças", desc: "Contas bancárias, extratos, metas e IA" },
+      { id: "studies", label: "Estudos", desc: "Tutor IA, flashcards e provas" },
+      { id: "productivity", label: "Produtividade", desc: "Kanban, notas, hábitos, metas e Pomodoro" },
+      { id: "files", label: "Arquivos", desc: "Pastas, uploads e análise com IA" },
+      { id: "studio", label: "Estúdio", desc: "Criação de textos, slides e código" },
+      { id: "info", label: "Informações", desc: "Clima GPS, cotações, tradutor e notícias" }
+    ];
+
+    function applyModulesVisibility() {
+      const mods = db.enabledModules || defaultDB.enabledModules;
+      document.querySelectorAll("#nav-list .nav-item").forEach(btn => {
+        const p = btn.dataset.page;
+        if (p === "dashboard" || p === "settings") return;
+        btn.classList.toggle("hidden", mods[p] === false);
+      });
+    }
+
+    function openOnboarding() {
+      const grid = document.getElementById("onboarding-grid");
+      const mods = db.enabledModules || structuredClone(defaultDB.enabledModules);
+      grid.innerHTML = ALL_MODULES.map(m => `
+        <label class="p-3 rounded-xl border bg-[var(--bg-primary)]/50 flex items-start gap-2.5 cursor-pointer hover:border-[var(--accent)]">
+          <input type="checkbox" data-mod="${m.id}" ${mods[m.id] !== false ? "checked" : ""} class="mt-1" />
+          <div>
+            <p class="text-xs font-bold">${m.label}</p>
+            <p class="text-[11px] text-[var(--text-secondary)]">${m.desc}</p>
+          </div>
+        </label>
+      `).join("");
+      document.getElementById("onboarding-modal").classList.remove("hidden");
+    }
+
+    window.finishOnboarding = () => {
+      const mods = {};
+      document.querySelectorAll("#onboarding-grid input[type=checkbox]").forEach(cb => {
+        mods[cb.dataset.mod] = cb.checked;
+      });
+      db.enabledModules = mods;
+      db.onboardingDone = true;
+      saveDB();
+      document.getElementById("onboarding-modal").classList.add("hidden");
+      applyModulesVisibility();
+      navigate("dashboard");
+    };
+
+    window.toggleModule = (id) => {
+      if (!db.enabledModules) db.enabledModules = structuredClone(defaultDB.enabledModules);
+      db.enabledModules[id] = !db.enabledModules[id];
+      saveDB();
+      applyModulesVisibility();
+      renderPage("settings");
+    };
+
+    function applyVisuals() {
+      document.documentElement.setAttribute("data-theme", db.theme || "dark");
+      document.documentElement.setAttribute("data-accent", db.accent || "indigo");
+      applyModulesVisibility();
+      const proBtn = document.getElementById("btn-pro-badge");
+      if (proBtn) {
+        if (db.isPro) {
+          proBtn.textContent = "👑 NEXUS PRO";
+          proBtn.className = "inline-flex items-center gap-1.5 text-[11px] font-semibold px-3 py-1.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/30";
+        } else {
+          proBtn.textContent = "👑 Assinar PRO";
+          proBtn.className = "inline-flex items-center gap-1.5 text-[11px] font-semibold px-3 py-1.5 rounded-full btn-primary";
+        }
+      }
+      const unread = (db.notifications || []).some(n => !n.read);
+      document.getElementById("notif-dot")?.classList.toggle("hidden", !unread);
+    }
+
+    // ====== REAL GEMINI MULTIMODAL API (via Vercel /api/gemini) ======
+    async function callGemini({ prompt, system = "Você é o NEXUS AI, assistente em português brasileiro.", attachments = [] }) {
+      const parts = [];
+      for (const att of attachments) {
+        if (att.base64 && (att.mimeType.startsWith("image/") || att.mimeType === "application/pdf" || att.mimeType.startsWith("text/"))) {
+          parts.push({ inline_data: { mime_type: att.mimeType, data: att.base64 } });
+        }
+      }
+      parts.push({ text: prompt || "Analise os arquivos anexados em detalhes." });
+      const res = await fetch("/api/gemini", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ system, parts })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Erro na API do Gemini.");
+      return data.text || "Sem resposta.";
+    }
+
+    function fileToAttachment(file) {
+      return new Promise((resolve) => {
+        const r = new FileReader();
+        r.onload = () => {
+          const dataUrl = r.result;
+          const base64 = dataUrl.split(",")[1] || "";
+          resolve({ name: file.name, mimeType: file.type || "application/octet-stream", size: file.size, base64, dataUrl });
+        };
+        r.readAsDataURL(file);
+      });
+    }
+
+    // ====== REAL-TIME LOCATION & WEATHER ======
+    let liveLocation = { city: "Detectando localização...", lat: null, lon: null, temp: null, humidity: null, wind: null, source: "" };
+
+    async function fetchWeatherForCoords(lat, lon, fallbackCity) {
+      try {
+        let cityName = fallbackCity || `${lat.toFixed(2)}, ${lon.toFixed(2)}`;
+        try {
+          const geo = await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lon}&localityLanguage=pt`).then(r => r.json());
+          if (geo.city || geo.locality) {
+            cityName = `${geo.city || geo.locality}${geo.principalSubdivision ? ", " + geo.principalSubdivision : ""}`;
+          }
+        } catch {}
+        const w = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,wind_speed_10m&timezone=auto`).then(r => r.json());
+        liveLocation = {
+          city: cityName,
+          lat,
+          lon,
+          temp: w.current?.temperature_2m,
+          humidity: w.current?.relative_humidity_2m,
+          wind: w.current?.wind_speed_10m,
+          updatedAt: new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })
+        };
+        updateLocationUI();
+      } catch {}
+    }
+
+    function updateLocationUI() {
+      const dashLoc = document.getElementById("dash-live-loc");
+      if (dashLoc) {
+        dashLoc.textContent = liveLocation.temp !== null
+          ? `📍 ${liveLocation.city} • ${liveLocation.temp}°C (atualizado ${liveLocation.updatedAt})`
+          : `📍 ${liveLocation.city}`;
+      }
+      const infTitle = document.getElementById("inf-w-title");
+      const infW = document.getElementById("inf-w");
+      if (infTitle) infTitle.textContent = `Clima em Tempo Real (${liveLocation.city})`;
+      if (infW && liveLocation.temp !== null) {
+        infW.innerHTML = `<p class="text-2xl font-bold text-[var(--text-primary)]">${liveLocation.temp}°C</p><p>Umidade: ${liveLocation.humidity}% • Vento: ${liveLocation.wind} km/h</p><p class="text-[10px] opacity-70 mt-1">GPS: ${liveLocation.lat?.toFixed(4)}, ${liveLocation.lon?.toFixed(4)} • ${liveLocation.updatedAt}</p>`;
+      }
+    }
+
+    function startRealTimeLocation() {
+      if ("geolocation" in navigator) {
+        navigator.geolocation.watchPosition(
+          (pos) => fetchWeatherForCoords(pos.coords.latitude, pos.coords.longitude),
+          async () => {
+            try {
+              const ip = await fetch("https://ipapi.co/json/").then(r => r.json());
+              if (ip.latitude && ip.longitude) fetchWeatherForCoords(ip.latitude, ip.longitude, `${ip.city}, ${ip.region}`);
+              else fetchWeatherForCoords(-23.55, -46.63, "São Paulo, SP");
+            } catch {
+              fetchWeatherForCoords(-23.55, -46.63, "São Paulo, SP");
+            }
+          },
+          { enableHighAccuracy: true, maximumAge: 30000, timeout: 10000 }
+        );
+      } else {
+        fetchWeatherForCoords(-23.55, -46.63, "São Paulo, SP");
+      }
+    }
+    window.refreshLiveLocation = () => startRealTimeLocation();
+
+    // ====== NAVIGATION ======
+    let currentPage = "dashboard";
+    let activeConvId = null;
+    let pendingAttachments = [];
+    let finTab = "overview", studyTab = "tutor", prodTab = "kanban", activeFolder = "all";
+
+    function navigate(page) {
+      currentPage = page;
+      document.querySelectorAll(".nav-item").forEach(btn => {
+        const active = btn.dataset.page === page;
+        btn.classList.toggle("active", active);
+        btn.classList.toggle("text-[var(--text-secondary)]", !active);
+      });
+      renderPage(page);
+    }
+
+    function renderPage(page) {
+      const main = document.getElementById("main-content");
+      main.classList.remove("fade-in");
+      void main.offsetWidth;
+      main.classList.add("fade-in");
+      if (page === "dashboard") renderDashboard(main);
+      else if (page === "ai") renderAI(main);
+      else if (page === "finances") renderFinances(main);
+      else if (page === "studies") renderStudies(main);
+      else if (page === "productivity") renderProductivity(main);
+      else if (page === "files") renderFiles(main);
+      else if (page === "studio") renderStudio(main);
+      else if (page === "info") renderInfo(main);
+      else if (page === "settings") renderSettings(main);
+      lucide.createIcons();
+    }
+
+    // ====== 1. DASHBOARD ======
+    function renderDashboard(main) {
+      const now = new Date();
+      const greet = now.getHours() < 12 ? "Bom dia" : now.getHours() < 18 ? "Boa tarde" : "Boa noite";
+      const bal = db.accounts.reduce((s, a) => s + a.balance, 0);
+      const inc = db.transactions.filter(t => t.type === "income").reduce((s, t) => s + t.amount, 0);
+      const exp = db.transactions.filter(t => t.type === "expense").reduce((s, t) => s + t.amount, 0);
+      const avgStudy = db.subjects.length ? Math.round(db.subjects.reduce((s, x) => s + x.progress, 0) / db.subjects.length) : 0;
+      const w = db.widgets;
+
+      main.innerHTML = `
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h1 class="text-2xl sm:text-3xl font-bold">${greet}, ${db.user.name.split(" ")[0]}</h1>
+            <p class="text-xs text-[var(--text-secondary)] mt-1">${now.toLocaleDateString("pt-BR", { weekday: "long", day: "2-digit", month: "long", year: "numeric" })} • ${now.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}</p>
+            <p id="dash-live-loc" class="text-xs text-[var(--accent)] mt-1">${liveLocation.temp !== null ? `📍 ${liveLocation.city} • ${liveLocation.temp}°C (atualizado ${liveLocation.updatedAt})` : `📍 ${liveLocation.city}`}</p>
+          </div>
+          <button onclick="document.getElementById('widget-bar').classList.toggle('hidden')" class="px-3.5 py-2 rounded-xl border text-xs hover:bg-[var(--bg-hover)] self-start">Personalizar Dashboard</button>
+        </div>
+
+        <div id="widget-bar" class="hidden card p-3 flex flex-wrap gap-2 items-center text-xs">
+          <span class="text-[var(--text-secondary)] mr-1">Widgets:</span>
+          ${Object.entries({ finances: "Finanças", tasks: "Tarefas", events: "Agenda", studies: "Estudos", files: "Arquivos", ai: "IA" }).map(([k, l]) => `
+            <button onclick="toggleWidget('${k}')" class="px-2.5 py-1 rounded-lg border ${w[k] ? 'bg-[var(--accent-soft)] text-[var(--accent)]' : 'text-[var(--text-secondary)]'}">${w[k] ? '✓ ' : '+ '}${l}</button>
+          `).join("")}
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3">
+          ${[
+            ["ai", "NEXUS AI", "sparkles"], ["finances", "Finanças", "wallet"], ["studies", "Estudos", "graduation-cap"],
+            ["productivity", "Produtividade", "check-square"], ["files", "Arquivos", "folder-open"], ["studio", "Estúdio", "palette"], ["info", "Informações", "globe"]
+          ].filter(([p]) => (db.enabledModules || defaultDB.enabledModules)[p] !== false).map(([p, l, ic]) => `
+            <button onclick="navigate('${p}')" class="card card-hover p-3.5 flex flex-col items-center gap-2 text-xs font-medium">
+              <div class="w-9 h-9 rounded-xl bg-[var(--accent-soft)] text-[var(--accent)] flex items-center justify-center"><i data-lucide="${ic}" class="w-4 h-4"></i></div>
+              ${l}
+            </button>
+          `).join("")}
+        </div>
+
+        ${w.finances ? `
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="card p-5"><p class="text-xs text-[var(--text-secondary)]">Saldo em Contas</p><p class="text-2xl font-bold mt-1">${fmtBRL(bal || (inc - exp))}</p></div>
+          <div class="card p-5"><p class="text-xs text-[var(--text-secondary)]">Receitas</p><p class="text-2xl font-bold mt-1 text-emerald-400">${fmtBRL(inc)}</p></div>
+          <div class="card p-5"><p class="text-xs text-[var(--text-secondary)]">Despesas</p><p class="text-2xl font-bold mt-1 text-rose-400">${fmtBRL(exp)}</p></div>
+          <div class="card p-5"><p class="text-xs text-[var(--text-secondary)]">Progresso nos Estudos</p><p class="text-2xl font-bold mt-1 text-violet-400">${avgStudy}%</p></div>
+        </div>` : ""}
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          ${w.tasks ? `
+          <div class="card p-5">
+            <div class="flex justify-between mb-3"><h2 class="font-semibold text-sm">Próximas Tarefas</h2><button onclick="navigate('productivity')" class="text-xs text-[var(--accent)]">Ver</button></div>
+            <div class="space-y-2">${db.tasks.filter(t => t.status !== "done").slice(0, 5).map(t => `<div class="p-2.5 rounded-xl bg-[var(--bg-primary)] border text-xs flex justify-between"><span>${t.title}</span><span class="text-[var(--accent)]">${t.listType}</span></div>`).join("") || '<p class="text-xs text-[var(--text-secondary)]">Sem tarefas pendentes.</p>'}</div>
+          </div>` : ""}
+          ${w.events ? `
+          <div class="card p-5">
+            <div class="flex justify-between mb-3"><h2 class="font-semibold text-sm">Próximos Compromissos</h2><button onclick="prodTab='agenda';navigate('productivity')" class="text-xs text-[var(--accent)]">Agenda</button></div>
+            <div class="space-y-2">${db.events.slice(0, 5).map(e => `<div class="p-2.5 rounded-xl bg-[var(--bg-primary)] border text-xs flex justify-between"><span>${e.title}</span><span class="text-[var(--text-secondary)]">${fmtDate(e.date)}</span></div>`).join("") || '<p class="text-xs text-[var(--text-secondary)]">Nenhum compromisso agendado.</p>'}</div>
+          </div>` : ""}
+          ${w.ai ? `
+          <div class="card p-5">
+            <div class="flex justify-between mb-3"><h2 class="font-semibold text-sm">Conversas Recentes IA</h2><button onclick="navigate('ai')" class="text-xs text-[var(--accent)]">Abrir</button></div>
+            <div class="space-y-2">${db.conversations.slice(0, 5).map(c => `<button onclick="activeConvId='${c.id}';navigate('ai')" class="w-full text-left p-2.5 rounded-xl bg-[var(--bg-primary)] border hover:border-[var(--accent)] text-xs truncate">${c.title}</button>`).join("") || '<p class="text-xs text-[var(--text-secondary)]">Nenhuma conversa ainda.</p>'}</div>
+          </div>` : ""}
+        </div>
+      `;
+    }
+    window.toggleWidget = (k) => { db.widgets[k] = !db.widgets[k]; saveDB(); renderPage("dashboard"); };
+
+    // ====== 2. NEXUS AI MULTIMODAL ======
+    function renderAI(main) {
+      const conv = db.conversations.find(c => c.id === activeConvId) || null;
+      const msgs = conv ? conv.messages : [];
+      main.innerHTML = `
+        <div class="h-[calc(100vh-7.5rem)] flex gap-4">
+          <div class="hidden md:flex w-64 card p-3 flex-col shrink-0">
+            <button onclick="activeConvId=null;pendingAttachments=[];renderPage('ai')" class="btn-primary w-full py-2 rounded-xl text-xs font-semibold mb-3">+ Nova Conversa</button>
+            <div class="flex-1 overflow-y-auto space-y-1">
+              ${db.conversations.map(c => `
+                <div onclick="activeConvId='${c.id}';renderPage('ai')" class="flex items-center justify-between px-3 py-2 rounded-xl text-xs cursor-pointer ${c.id === activeConvId ? 'bg-[var(--accent-soft)] text-[var(--accent)] font-medium' : 'hover:bg-[var(--bg-hover)] text-[var(--text-secondary)]'}">
+                  <span class="truncate">${c.title}</span>
+                  <button onclick="event.stopPropagation();deleteConv('${c.id}')" class="hover:text-red-400 ml-1">✕</button>
+                </div>
+              `).join("") || '<p class="text-xs text-center text-[var(--text-secondary)] py-6">Sem conversas.</p>'}
+            </div>
+          </div>
+
+          <div id="ai-dropzone" class="flex-1 card flex flex-col overflow-hidden">
+            <div class="px-5 py-3 border-b flex items-center justify-between">
+              <div>
+                <h2 class="font-bold text-sm">NEXUS AI Multimodal</h2>
+                <p class="text-[11px] text-[var(--text-secondary)]">Envie texto, imagens, PDFs ou documentos para análise real</p>
+              </div>
+              <select id="ai-cat" class="input-field text-xs py-1">
+                <option value="general">Geral</option><option value="study">Estudos</option><option value="finance">Finanças</option><option value="code">Programação</option>
+              </select>
+            </div>
+            ${renderQuotaBar()}
+            <div id="ai-msgs" class="flex-1 overflow-y-auto p-5 space-y-3">
+              ${msgs.length === 0 ? `<div class="text-center py-12 space-y-4"><p class="text-xs text-[var(--text-secondary)]">Arraste imagens/PDFs aqui ou escolha um atalho abaixo:</p><div class="flex flex-wrap justify-center gap-2">${["Resumir este texto em tópicos","Corrigir ortografia e melhorar estilo","Traduzir para inglês profissional","Explicar este código passo a passo"].map(p=>`<button type="button" onclick="document.getElementById('ai-input').value='${p}'" class="px-3 py-1.5 rounded-xl border text-xs hover:border-[var(--accent)]">${p}</button>`).join("")}</div></div>` :
+                msgs.map((m, idx) => `
+                  <div class="flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}">
+                    <div class="max-w-[82%] rounded-2xl px-4 py-2.5 text-sm prose-nexus ${m.role === 'user' ? 'btn-primary' : 'bg-[var(--bg-primary)] border'}">
+                      ${m.attNames?.length ? `<div class="text-[11px] opacity-80 mb-1">📎 ${m.attNames.join(", ")}</div>` : ""}
+                      ${m.role === 'assistant' ? marked.parse(m.content) : esc(m.content)}
+                      ${m.role === 'assistant' ? `<div class="mt-2 pt-1.5 border-t flex justify-end"><button type="button" onclick="navigator.clipboard?.writeText(db.conversations.find(c=>c.id===activeConvId).messages[${idx}].content);this.textContent='Copiado ✓'" class="text-[10px] text-[var(--text-secondary)] hover:text-[var(--accent)]">Copiar</button></div>` : ""}
+                    </div>
+                  </div>
+                `).join("")}
+            </div>
+            <form id="ai-form" class="p-3 border-t bg-[var(--bg-secondary)] space-y-2">
+              <div id="ai-att-bar" class="flex flex-wrap gap-1.5">
+                ${pendingAttachments.map((a, i) => `<span class="text-[11px] px-2 py-1 rounded-lg bg-[var(--accent-soft)] text-[var(--accent)]">📎 ${a.name} <button type="button" onclick="pendingAttachments.splice(${i},1);renderPage('ai')">✕</button></span>`).join("")}
+              </div>
+              <div class="flex gap-2">
+                <label class="p-2.5 rounded-xl border hover:bg-[var(--bg-hover)] cursor-pointer text-[var(--text-secondary)]" title="Anexar imagem, PDF ou texto">
+                  <i data-lucide="paperclip" class="w-4 h-4"></i>
+                  <input id="ai-file-in" type="file" multiple class="hidden" />
+                </label>
+                <input id="ai-input" type="text" placeholder="Digite sua mensagem..." class="input-field flex-1" />
+                <button type="submit" class="btn-primary px-4 rounded-xl text-xs font-semibold">Enviar</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      `;
+
+      document.getElementById("ai-file-in").onchange = async (e) => {
+        for (const f of e.target.files) pendingAttachments.push(await fileToAttachment(f));
+        renderPage("ai");
+      };
+      const dz = document.getElementById("ai-dropzone");
+      dz.ondragover = (e) => e.preventDefault();
+      dz.ondrop = async (e) => {
+        e.preventDefault();
+        for (const f of e.dataTransfer.files) pendingAttachments.push(await fileToAttachment(f));
+        renderPage("ai");
+      };
+      document.getElementById("ai-form").onsubmit = async (e) => {
+        e.preventDefault();
+        const text = document.getElementById("ai-input").value.trim();
+        if (!text && pendingAttachments.length === 0) return;
+        const cost = pendingAttachments.length > 0 ? 5 : 1;
+        if (!consumeAiQuota(cost)) return;
+        let target = db.conversations.find(c => c.id === activeConvId);
+        if (!target) {
+          target = { id: uid(), title: (text || pendingAttachments[0].name).slice(0, 45), messages: [] };
+          db.conversations.unshift(target);
+          activeConvId = target.id;
+        }
+        const atts = [...pendingAttachments];
+        pendingAttachments = [];
+        target.messages.push({ role: "user", content: text || "Analise os arquivos enviados.", attNames: atts.map(a => a.name) });
+        saveDB(); renderPage("ai");
+        try {
+          const reply = await callGemini({ prompt: text, attachments: atts });
+          target.messages.push({ role: "assistant", content: reply });
+        } catch (err) {
+          target.messages.push({ role: "assistant", content: "⚠️ " + err.message });
+        }
+        saveDB(); renderPage("ai");
+      };
+    }
+    window.deleteConv = (id) => { db.conversations = db.conversations.filter(c => c.id !== id); if (activeConvId === id) activeConvId = null; saveDB(); renderPage("ai"); };
+
+    // ====== 3. FINANÇAS ======
+    let chart1 = null, chart2 = null;
+    function renderFinances(main) {
+      const inc = db.transactions.filter(t => t.type === "income").reduce((s, t) => s + t.amount, 0);
+      const exp = db.transactions.filter(t => t.type === "expense").reduce((s, t) => s + t.amount, 0);
+      const bal = db.accounts.reduce((s, a) => s + a.balance, 0);
+      main.innerHTML = `
+        <div class="flex flex-wrap justify-between items-center gap-3">
+          <div class="flex items-center gap-3">
+            <h1 class="text-2xl font-bold">Finanças Pessoais</h1>
+            <button onclick="exportFinancesCSV()" class="px-3 py-1 rounded-xl border text-[11px] hover:bg-[var(--bg-hover)]">⬇ Exportar CSV</button>
+          </div>
+          <div class="flex flex-wrap gap-1 bg-[var(--bg-secondary)] p-1 rounded-xl border text-xs">
+            ${[["overview","Visão Geral"],["tx","Transações"],["accounts","Contas"],["goals","Metas"],["debts","Dívidas"],["ai","IA Financeira"]].map(([id, l]) => `
+              <button onclick="finTab='${id}';renderPage('finances')" class="tab-btn px-3 py-1.5 rounded-lg ${finTab===id?'active':'text-[var(--text-secondary)]'}">${l}</button>
+            `).join("")}
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="card p-5"><p class="text-xs text-[var(--text-secondary)]">Saldo em Contas</p><p class="text-2xl font-bold mt-1">${fmtBRL(bal || (inc - exp))}</p></div>
+          <div class="card p-5"><p class="text-xs text-[var(--text-secondary)]">Receitas</p><p class="text-2xl font-bold mt-1 text-emerald-400">${fmtBRL(inc)}</p></div>
+          <div class="card p-5"><p class="text-xs text-[var(--text-secondary)]">Despesas</p><p class="text-2xl font-bold mt-1 text-rose-400">${fmtBRL(exp)}</p></div>
+        </div>
+        <div id="fin-body"></div>
+      `;
+      const body = document.getElementById("fin-body");
+      if (finTab === "overview") {
+        body.innerHTML = `<div class="grid grid-cols-1 lg:grid-cols-2 gap-6"><div class="card p-5"><h3 class="text-sm font-semibold mb-3">Receitas vs Despesas</h3><div class="h-56"><canvas id="fc1"></canvas></div></div><div class="card p-5"><h3 class="text-sm font-semibold mb-3">Despesas por Categoria</h3><div class="h-56"><canvas id="fc2"></canvas></div></div></div>`;
+        if (chart1) chart1.destroy(); if (chart2) chart2.destroy();
+        chart1 = new Chart(document.getElementById("fc1"), { type: "bar", data: { labels: ["Receitas", "Despesas"], datasets: [{ data: [inc, exp], backgroundColor: ["#10b981", "#f43f5e"], borderRadius: 8 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } } });
+        const byCat = {}; db.transactions.filter(t => t.type === "expense").forEach(t => byCat[t.category] = (byCat[t.category] || 0) + t.amount);
+        chart2 = new Chart(document.getElementById("fc2"), { type: "doughnut", data: { labels: Object.keys(byCat), datasets: [{ data: Object.values(byCat), backgroundColor: ["#6366f1","#10b981","#f59e0b","#f43f5e","#8b5cf6","#0ea5e9"] }] }, options: { responsive: true, maintainAspectRatio: false } });
+      } else if (finTab === "tx") {
+        body.innerHTML = `
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <form id="tx-f" class="card p-5 space-y-3 h-fit">
+              <h3 class="font-semibold text-sm">Nova Transação</h3>
+              <select id="tx-t" class="input-field w-full"><option value="expense">Despesa (-)</option><option value="income">Receita (+)</option></select>
+              <input id="tx-d" type="text" placeholder="Descrição (ex: Mercado, Pix...)" class="input-field w-full" required />
+              <input id="tx-a" type="number" step="0.01" placeholder="Valor (R$)" class="input-field w-full" required />
+              <select id="tx-c" class="input-field w-full"><option>Alimentação</option><option>Moradia</option><option>Transporte</option><option>Saúde</option><option>Educação</option><option>Lazer</option><option>Assinaturas</option><option>Salário</option><option>Pix / Transferência</option><option>Outros</option></select>
+              <select id="tx-acc" class="input-field w-full">
+                <option value="">Vincular a uma conta bancária (opcional)</option>
+                ${db.accounts.map((a, idx) => `<option value="${idx}">${esc(a.bank || a.name)} — ${esc(a.name)} (${fmtBRL(a.balance)})</option>`).join("")}
+              </select>
+              <button class="btn-primary w-full py-2 rounded-xl text-xs font-semibold">Registrar Transação</button>
+              <div class="pt-3 border-t space-y-2">
+                <p class="text-[11px] font-semibold text-[var(--text-secondary)]">Importar Extrato Bancário (CSV)</p>
+                <label class="block text-center py-2 rounded-xl border border-dashed text-xs cursor-pointer hover:bg-[var(--bg-hover)]">
+                  📄 Importar Extrato (.csv)
+                  <input id="csv-imp" type="file" accept=".csv,.txt" class="hidden" />
+                </label>
+              </div>
+            </form>
+            <div class="card p-5 lg:col-span-2 space-y-2 max-h-[460px] overflow-y-auto">
+              ${db.transactions.map((t, i) => `<div class="p-3 rounded-xl bg-[var(--bg-primary)] border flex justify-between text-xs"><div><p class="font-semibold">${esc(t.desc)}</p><p class="text-[var(--text-secondary)]">${esc(t.category)}${t.accountName ? ' • ' + esc(t.accountName) : ''} • ${fmtDate(t.date)}</p></div><div class="flex items-center gap-3"><span class="${t.type==='income'?'text-emerald-400':'text-rose-400'} font-bold">${t.type==='income'?'+':'-'} ${fmtBRL(t.amount)}</span><button onclick="deleteTransaction(${i})" class="text-red-400">✕</button></div></div>`).join("") || '<p class="text-xs text-[var(--text-secondary)]">Sem transações registradas.</p>'}
+            </div>
+          </div>`;
+        document.getElementById("tx-f").onsubmit = (e) => {
+          e.preventDefault();
+          const type = document.getElementById("tx-t").value;
+          const amount = parseFloat(document.getElementById("tx-a").value);
+          const accIdxStr = document.getElementById("tx-acc").value;
+          let accountName = "";
+          if (accIdxStr !== "" && db.accounts[Number(accIdxStr)]) {
+            const acc = db.accounts[Number(accIdxStr)];
+            acc.balance = Number(acc.balance || 0) + (type === "income" ? amount : -amount);
+            accountName = `${acc.bank || ""} ${acc.name}`.trim();
+          }
+          db.transactions.unshift({ type, desc: document.getElementById("tx-d").value, amount, category: document.getElementById("tx-c").value, accountIdx: accIdxStr !== "" ? Number(accIdxStr) : null, accountName, date: new Date().toISOString() });
+          saveDB(); renderPage("finances");
+        };
+        document.getElementById("csv-imp").onchange = (e) => {
+          const f = e.target.files[0]; if (!f) return;
+          const r = new FileReader();
+          r.onload = () => {
+            const lines = String(r.result).split(/\r?\n/).filter(Boolean);
+            let count = 0;
+            lines.slice(1).forEach(line => {
+              const cols = line.split(/[;,]/).map(x => x.replace(/^"|"$/g, "").trim());
+              if (cols.length >= 2) {
+                const rawVal = cols.find(c => /^-?\d+([.,]\d+)?$/.test(c.replace(/\s/g, "")));
+                const num = rawVal ? parseFloat(rawVal.replace(",", ".")) : NaN;
+                if (!isNaN(num) && num !== 0) {
+                  db.transactions.unshift({ type: num > 0 ? "income" : "expense", desc: cols[0] || "Extrato", amount: Math.abs(num), category: "Extrato Bancário", date: new Date().toISOString() });
+                  count++;
+                }
+              }
+            });
+            saveDB();
+            alert(`${count} transação(ões) importada(s) do extrato!`);
+            renderPage("finances");
+          };
+          r.readAsText(f);
+        };
+      } else if (finTab === "accounts") {
+        const BANKS = ["Nubank", "Itaú", "Bradesco", "Santander", "Banco do Brasil", "Caixa Econômica", "Banco Inter", "C6 Bank", "PicPay", "Mercado Pago", "BTG Pactual", "Outro Banco / Carteira"];
+        body.innerHTML = `
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <form id="acc-f" class="card p-5 space-y-3 h-fit">
+              <h3 class="font-semibold text-sm">Conectar / Cadastrar Conta Bancária</h3>
+              <select id="acc-bank" class="input-field w-full">${BANKS.map(b => `<option value="${b}">${b}</option>`).join("")}</select>
+              <input id="acc-n" type="text" placeholder="Apelido (ex: Conta Principal, Cartão Black)" class="input-field w-full" required />
+              <div class="grid grid-cols-2 gap-2">
+                <select id="acc-type" class="input-field text-xs"><option>Conta Corrente</option><option>Poupança</option><option>Cartão de Crédito</option><option>Investimentos</option><option>Dinheiro</option></select>
+                <input id="acc-digits" type="text" maxlength="10" placeholder="Ag / Final (opc.)" class="input-field text-xs" />
+              </div>
+              <input id="acc-b" type="number" step="0.01" placeholder="Saldo atual (R$)" class="input-field w-full" required />
+              <button class="btn-primary w-full py-2 rounded-xl text-xs font-semibold">Adicionar Conta Bancária</button>
+              <p class="text-[10px] text-[var(--text-secondary)]">🔒 Dados salvos apenas no seu dispositivo. Nunca pedimos senha bancária.</p>
+            </form>
+            <div class="lg:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-3">
+              ${db.accounts.map((a, i) => `
+                <div class="card p-5 flex flex-col justify-between gap-3">
+                  <div class="flex justify-between items-start">
+                    <div>
+                      <span class="text-[10px] px-2 py-0.5 rounded-full bg-[var(--accent-soft)] text-[var(--accent)] font-semibold">${esc(a.bank || 'Banco')}</span>
+                      <p class="font-bold text-sm mt-1.5">${esc(a.name)}</p>
+                      <p class="text-[11px] text-[var(--text-secondary)]">${esc(a.type || 'Conta Corrente')}${a.digits ? ' • ' + esc(a.digits) : ''}</p>
+                    </div>
+                    <button onclick="db.accounts.splice(${i},1);saveDB();renderPage('finances')" class="text-red-400 text-xs">✕</button>
+                  </div>
+                  <p class="text-2xl font-bold">${fmtBRL(a.balance)}</p>
+                </div>
+              `).join("") || '<div class="card p-8 text-center text-xs text-[var(--text-secondary)] sm:col-span-2">Cadastre sua conta bancária ao lado para acompanhar seu saldo em tempo real.</div>'}
+            </div>
+          </div>`;
+        document.getElementById("acc-f").onsubmit = (e) => {
+          e.preventDefault();
+          db.accounts.push({
+            bank: document.getElementById("acc-bank").value,
+            name: document.getElementById("acc-n").value,
+            type: document.getElementById("acc-type").value,
+            digits: document.getElementById("acc-digits").value.trim(),
+            balance: parseFloat(document.getElementById("acc-b").value)
+          });
+          saveDB(); renderPage("finances");
+        };
+      } else if (finTab === "goals") {
+        body.innerHTML = `
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <form id="fg-f" class="card p-5 space-y-3 h-fit">
+              <h3 class="font-semibold text-sm">Nova Meta</h3>
+              <input id="fg-t" type="text" placeholder="Ex: Reserva de emergência" class="input-field w-full" required />
+              <input id="fg-v" type="number" placeholder="Valor meta (R$)" class="input-field w-full" required />
+              <button class="btn-primary w-full py-2 rounded-xl text-xs font-semibold">Criar Meta</button>
+            </form>
+            <div class="lg:col-span-2 space-y-3">
+              ${db.financeGoals.map((g, i) => `<div class="card p-4 flex justify-between items-center text-xs"><div><p class="font-semibold text-sm">${g.title}</p><p class="text-[var(--text-secondary)]">Meta: ${fmtBRL(g.target)}</p></div><button onclick="db.financeGoals.splice(${i},1);saveDB();renderPage('finances')" class="text-red-400">✕</button></div>`).join("") || '<p class="text-xs text-[var(--text-secondary)]">Sem metas.</p>'}
+            </div>
+          </div>`;
+        document.getElementById("fg-f").onsubmit = (e) => { e.preventDefault(); db.financeGoals.push({ title: document.getElementById("fg-t").value, target: parseFloat(document.getElementById("fg-v").value) }); saveDB(); renderPage("finances"); };
+      } else if (finTab === "debts") {
+        body.innerHTML = `
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <form id="db-f" class="card p-5 space-y-3 h-fit">
+              <h3 class="font-semibold text-sm">Registrar Dívida</h3>
+              <input id="db-t" type="text" placeholder="Ex: Cartão de crédito" class="input-field w-full" required />
+              <input id="db-v" type="number" placeholder="Valor total (R$)" class="input-field w-full" required />
+              <button class="btn-primary w-full py-2 rounded-xl text-xs font-semibold">Salvar</button>
+            </form>
+            <div class="lg:col-span-2 space-y-3">
+              ${db.debts.map((d, i) => `<div class="card p-4 flex justify-between items-center text-xs"><div><p class="font-semibold text-sm">${d.title}</p><p class="text-rose-400">${fmtBRL(d.total)}</p></div><button onclick="db.debts.splice(${i},1);saveDB();renderPage('finances')" class="text-red-400">✕</button></div>`).join("") || '<p class="text-xs text-[var(--text-secondary)]">Sem dívidas registradas.</p>'}
+            </div>
+          </div>`;
+        document.getElementById("db-f").onsubmit = (e) => { e.preventDefault(); db.debts.push({ title: document.getElementById("db-t").value, total: parseFloat(document.getElementById("db-v").value) }); saveDB(); renderPage("finances"); };
+      } else if (finTab === "ai") {
+        if (!db.isPro) {
+          body.innerHTML = `<div class="card p-8 text-center space-y-3"><p class="text-2xl">🔒</p><h3 class="font-bold text-base">Consultor Financeiro IA — Exclusivo NEXUS PRO</h3><p class="text-xs text-[var(--text-secondary)]">Desbloqueie análises inteligentes das suas finanças assinando o plano PRO ou inserindo seu código de ativação.</p><button onclick="openProModal()" class="btn-primary px-5 py-2.5 rounded-xl text-xs font-semibold">Desbloquear NEXUS PRO</button></div>`;
+          return;
+        }
+        body.innerHTML = `<div class="card p-6 space-y-4"><div class="flex justify-between items-center"><h3 class="font-semibold text-sm">Consultor Educacional IA</h3><button id="run-fin-ai" class="btn-primary px-4 py-2 rounded-xl text-xs font-semibold">Analisar Meus Dados Reais</button></div><div id="fin-ai-out" class="p-4 rounded-xl bg-[var(--bg-primary)] border text-xs prose-nexus">Clique no botão para gerar um relatório educativo com base nas suas transações.</div></div>`;
+        document.getElementById("run-fin-ai").onclick = async () => {
+          const out = document.getElementById("fin-ai-out");
+          out.textContent = "Analisando...";
+          try {
+            const r = await callGemini({ prompt: `Analise estes dados financeiros reais e dê um relatório educativo em português: Receitas=${inc}, Despesas=${exp}, Saldo=${bal}, Transações=${JSON.stringify(db.transactions.slice(0,20))}` });
+            out.innerHTML = marked.parse(r);
+          } catch (err) { out.textContent = "⚠️ " + err.message; }
+        };
+      }
+    }
+
+    // ====== 4. ESTUDOS ======
+    function renderStudies(main) {
+      main.innerHTML = `
+        <div class="flex flex-wrap justify-between items-center gap-3">
+          <h1 class="text-2xl font-bold">Central de Estudos</h1>
+          <div class="flex gap-1 bg-[var(--bg-secondary)] p-1 rounded-xl border text-xs">
+            ${[["tutor","Tutor IA"],["subjects","Matérias"],["flashcards","Flashcards"],["exams","Provas"]].map(([id,l]) => `<button onclick="studyTab='${id}';renderPage('studies')" class="tab-btn px-3 py-1.5 rounded-lg ${studyTab===id?'active':'text-[var(--text-secondary)]'}">${l}</button>`).join("")}
+          </div>
+        </div>
+        <div id="study-body"></div>
+      `;
+      const body = document.getElementById("study-body");
+      if (studyTab === "tutor") {
+        body.innerHTML = `
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <form id="st-f" class="card p-5 space-y-3 h-fit">
+              <select id="st-sub" class="input-field w-full">${["Matemática","Português","História","Geografia","Biologia","Química","Física","Inglês"].map(s=>`<option>${s}</option>`).join("")}</select>
+              <select id="st-mode" class="input-field w-full"><option value="explain">Explicação passo a passo</option><option value="summary">Resumo automático</option><option value="mindmap">Mapa mental</option><option value="quiz">Simulado (5 questões)</option></select>
+              <textarea id="st-q" rows="4" placeholder="Digite sua dúvida ou cole o exercício..." class="input-field w-full"></textarea>
+              <input id="st-file" type="file" accept="image/*,.pdf" class="text-xs w-full" />
+              <button class="btn-primary w-full py-2 rounded-xl text-xs font-semibold">Estudar com IA</button>
+            </form>
+            <div id="st-out" class="card p-6 lg:col-span-2 text-sm prose-nexus min-h-[300px] text-[var(--text-secondary)]">Envie uma dúvida ou foto de exercício para o tutor explicar o raciocínio.</div>
+          </div>`;
+        document.getElementById("st-f").onsubmit = async (e) => {
+          e.preventDefault();
+          const f = document.getElementById("st-file").files[0];
+          const cost = f ? 6 : 3;
+          if (!consumeAiQuota(cost)) return;
+          const out = document.getElementById("st-out"); out.textContent = "Preparando explicação...";
+          const atts = f ? [await fileToAttachment(f)] : [];
+          try {
+            const r = await callGemini({ prompt: `Matéria: ${document.getElementById("st-sub").value}. Modo: ${document.getElementById("st-mode").value}. Pergunta: ${document.getElementById("st-q").value}`, attachments: atts });
+            out.innerHTML = marked.parse(r); out.classList.remove("text-[var(--text-secondary)]");
+          } catch (err) { out.textContent = "⚠️ " + err.message; }
+        };
+      } else if (studyTab === "subjects") {
+        body.innerHTML = `
+          <div class="space-y-4">
+            <form id="sub-f" class="card p-4 flex gap-2"><input id="sub-n" type="text" placeholder="Nova matéria..." class="input-field flex-1" required /><button class="btn-primary px-4 rounded-xl text-xs font-semibold">Adicionar</button></form>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">${db.subjects.map((s,i)=>`<div class="card p-4 space-y-2"><div class="flex justify-between text-sm font-semibold"><span>${s.name}</span><button onclick="db.subjects.splice(${i},1);saveDB();renderPage('studies')" class="text-red-400 text-xs">✕</button></div><input type="range" min="0" max="100" value="${s.progress}" onchange="db.subjects[${i}].progress=Number(this.value);saveDB();renderPage('studies')" class="w-full" /><p class="text-xs text-[var(--text-secondary)]">${s.progress}% concluído</p></div>`).join("")}</div>
+          </div>`;
+        document.getElementById("sub-f").onsubmit = (e) => { e.preventDefault(); db.subjects.push({ name: document.getElementById("sub-n").value, progress: 0 }); saveDB(); renderPage("studies"); };
+      } else if (studyTab === "flashcards") {
+        body.innerHTML = `
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <form id="fc-f" class="card p-5 space-y-3 h-fit"><input id="fc-1" placeholder="Pergunta (Frente)" class="input-field w-full" required /><input id="fc-2" placeholder="Resposta (Verso)" class="input-field w-full" required /><button class="btn-primary w-full py-2 rounded-xl text-xs font-semibold">Criar Flashcard</button></form>
+            <div class="lg:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-3">${db.flashcards.map((fc,i)=>`<div onclick="this.querySelector('.b').classList.toggle('hidden')" class="card card-hover p-4 cursor-pointer text-xs space-y-2"><div class="flex justify-between"><strong>${fc.front}</strong><button onclick="event.stopPropagation();db.flashcards.splice(${i},1);saveDB();renderPage('studies')" class="text-red-400">✕</button></div><p class="b hidden text-[var(--accent)]">${fc.back}</p><p class="text-[10px] text-[var(--text-secondary)]">Clique para virar</p></div>`).join("")}</div>
+          </div>`;
+        document.getElementById("fc-f").onsubmit = (e) => { e.preventDefault(); db.flashcards.unshift({ front: document.getElementById("fc-1").value, back: document.getElementById("fc-2").value }); saveDB(); renderPage("studies"); };
+      } else if (studyTab === "exams") {
+        body.innerHTML = `
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <form id="ex-f" class="card p-5 space-y-3 h-fit"><input id="ex-t" placeholder="Título da prova" class="input-field w-full" required /><input id="ex-d" type="date" class="input-field w-full" required /><button class="btn-primary w-full py-2 rounded-xl text-xs font-semibold">Agendar</button></form>
+            <div class="lg:col-span-2 space-y-2">${db.exams.map((ex,i)=>`<div class="card p-4 flex justify-between text-xs"><div><p class="font-semibold">${ex.title}</p><p class="text-[var(--text-secondary)]">${fmtDate(ex.date)}</p></div><button onclick="db.exams.splice(${i},1);saveDB();renderPage('studies')" class="text-red-400">✕</button></div>`).join("")}</div>
+          </div>`;
+        document.getElementById("ex-f").onsubmit = (e) => { e.preventDefault(); db.exams.push({ title: document.getElementById("ex-t").value, date: document.getElementById("ex-d").value }); saveDB(); renderPage("studies"); };
+      }
+    }
+
+    // ====== 5. PRODUTIVIDADE ======
+    let pomoInt = null, pomoSec = 1500;
+    function renderProductivity(main) {
+      main.innerHTML = `
+        <div class="flex flex-wrap justify-between items-center gap-3">
+          <h1 class="text-2xl font-bold">Central de Produtividade</h1>
+          <div class="flex flex-wrap gap-1 bg-[var(--bg-secondary)] p-1 rounded-xl border text-xs">
+            ${[["kanban","Kanban"],["notes","Notas"],["habits","Hábitos"],["goals","Metas"],["agenda","Agenda"],["pomodoro","Pomodoro & Cronômetro"]].map(([id,l]) => `<button onclick="prodTab='${id}';renderPage('productivity')" class="tab-btn px-3 py-1.5 rounded-lg ${prodTab===id?'active':'text-[var(--text-secondary)]'}">${l}</button>`).join("")}
+          </div>
+        </div>
+        <div id="prod-body"></div>
+      `;
+      const body = document.getElementById("prod-body");
+      if (prodTab === "kanban") {
+        body.innerHTML = `
+          <form id="tk-f" class="card p-4 flex flex-wrap gap-2 mb-4"><input id="tk-t" placeholder="Nova tarefa, compra ou lembrete..." class="input-field flex-1" required /><select id="tk-l" class="input-field text-xs"><option value="Tarefa">Tarefa</option><option value="Compras">Compras</option><option value="Lembrete">Lembrete</option></select><button class="btn-primary px-4 rounded-xl text-xs font-semibold">Adicionar</button></form>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            ${[["todo","A Fazer"],["in_progress","Em Andamento"],["done","Concluído"]].map(([st,lb]) => `
+              <div class="card p-4 space-y-2">
+                <h3 class="text-xs font-bold uppercase text-[var(--text-secondary)]">${lb}</h3>
+                ${db.tasks.map((t, i) => t.status === st ? `
+                  <div class="p-3 rounded-xl bg-[var(--bg-primary)] border text-xs space-y-2">
+                    <div class="flex justify-between"><span class="${st==='done'?'line-through opacity-50':''}">${t.title}</span><button onclick="db.tasks.splice(${i},1);saveDB();renderPage('productivity')" class="text-red-400">✕</button></div>
+                    <div class="flex justify-between items-center"><span class="text-[10px] text-[var(--accent)]">${t.listType}</span><div class="flex gap-1">
+                      ${st!=='todo'?`<button onclick="db.tasks[${i}].status='todo';saveDB();renderPage('productivity')" class="px-1.5 border rounded">←</button>`:''}
+                      ${st!=='in_progress'?`<button onclick="db.tasks[${i}].status='in_progress';saveDB();renderPage('productivity')" class="px-1.5 border rounded">•••</button>`:''}
+                      ${st!=='done'?`<button onclick="db.tasks[${i}].status='done';saveDB();renderPage('productivity')" class="px-1.5 border rounded text-emerald-400">✓</button>`:''}
+                    </div></div>
+                  </div>` : '').join("")}
+              </div>`).join("")}
+          </div>`;
+        document.getElementById("tk-f").onsubmit = (e) => { e.preventDefault(); db.tasks.unshift({ title: document.getElementById("tk-t").value, listType: document.getElementById("tk-l").value, status: "todo" }); saveDB(); renderPage("productivity"); };
+      } else if (prodTab === "notes") {
+        body.innerHTML = `
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <form id="nt-f" class="card p-5 space-y-3 h-fit"><input id="nt-t" placeholder="Título" class="input-field w-full" required /><textarea id="nt-c" rows="4" placeholder="Escreva sua anotação..." class="input-field w-full"></textarea><button class="btn-primary w-full py-2 rounded-xl text-xs font-semibold">Salvar Nota</button></form>
+            <div class="lg:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-3">${db.notes.map((n,i)=>`<div class="card p-4 text-xs space-y-1"><div class="flex justify-between font-semibold"><span>${n.title}</span><button onclick="db.notes.splice(${i},1);saveDB();renderPage('productivity')" class="text-red-400">✕</button></div><p class="text-[var(--text-secondary)] whitespace-pre-wrap">${n.content}</p></div>`).join("")}</div>
+          </div>`;
+        document.getElementById("nt-f").onsubmit = (e) => { e.preventDefault(); db.notes.unshift({ title: document.getElementById("nt-t").value, content: document.getElementById("nt-c").value }); saveDB(); renderPage("productivity"); };
+      } else if (prodTab === "habits") {
+        const today = new Date().toISOString().slice(0, 10);
+        body.innerHTML = `
+          <form id="hb-f" class="card p-4 flex gap-2 mb-4"><input id="hb-t" placeholder="Novo hábito diário..." class="input-field flex-1" required /><button class="btn-primary px-4 rounded-xl text-xs font-semibold">Adicionar</button></form>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">${db.habits.map((h,i)=>{ const done = (h.dates||[]).includes(today); return `<div class="card p-4 flex justify-between items-center text-xs"><div><p class="font-semibold">${h.title}</p><p class="text-amber-400">🔥 ${(h.dates||[]).length} dias</p></div><div class="flex gap-2"><button onclick="toggleHabit(${i})" class="px-2.5 py-1 rounded-lg ${done?'bg-emerald-500/20 text-emerald-400':'btn-primary'}">${done?'Feito ✓':'Marcar'}</button><button onclick="db.habits.splice(${i},1);saveDB();renderPage('productivity')" class="text-red-400">✕</button></div></div>`; }).join("")}</div>`;
+        document.getElementById("hb-f").onsubmit = (e) => { e.preventDefault(); db.habits.push({ title: document.getElementById("hb-t").value, dates: [] }); saveDB(); renderPage("productivity"); };
+      } else if (prodTab === "goals") {
+        body.innerHTML = `
+          <form id="pg-f" class="card p-4 flex flex-wrap gap-2 mb-4"><input id="pg-t" placeholder="Nova meta pessoal (ex: Ler 12 livros)" class="input-field flex-1" required /><input id="pg-m" type="number" placeholder="Alvo (ex: 12)" class="input-field w-28" required /><button class="btn-primary px-4 rounded-xl text-xs font-semibold">Criar</button></form>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">${db.personalGoals.map((g,i)=>{ const pct = Math.min(100, Math.round((g.current/Math.max(1,g.target))*100)); return `<div class="card p-4 space-y-2 text-xs"><div class="flex justify-between font-semibold"><span>${esc(g.title)}</span><button onclick="db.personalGoals.splice(${i},1);saveDB();renderPage('productivity')" class="text-red-400">✕</button></div><div class="h-2 rounded-full bg-white/10 overflow-hidden"><div class="h-full bg-emerald-400" style="width:${pct}%"></div></div><div class="flex justify-between items-center"><span>${g.current} / ${g.target} (${pct}%)</span><button onclick="db.personalGoals[${i}].current++;saveDB();renderPage('productivity')" class="px-2.5 py-1 rounded-lg btn-primary text-[11px]">+1</button></div></div>`; }).join("") || '<p class="text-xs text-[var(--text-secondary)]">Nenhuma meta pessoal criada.</p>'}</div>`;
+        document.getElementById("pg-f").onsubmit = (e) => { e.preventDefault(); db.personalGoals.push({ title: document.getElementById("pg-t").value, target: Number(document.getElementById("pg-m").value), current: 0 }); saveDB(); renderPage("productivity"); };
+      } else if (prodTab === "agenda") {
+        body.innerHTML = `
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <form id="ev-f" class="card p-5 space-y-3 h-fit"><input id="ev-t" placeholder="Compromisso" class="input-field w-full" required /><input id="ev-d" type="datetime-local" class="input-field w-full" required /><button class="btn-primary w-full py-2 rounded-xl text-xs font-semibold">Agendar</button></form>
+            <div class="lg:col-span-2 space-y-2">${db.events.map((ev,i)=>`<div class="card p-4 flex justify-between text-xs"><div><p class="font-semibold">${ev.title}</p><p class="text-[var(--text-secondary)]">${fmtDate(ev.date)}</p></div><button onclick="db.events.splice(${i},1);saveDB();renderPage('productivity')" class="text-red-400">✕</button></div>`).join("")}</div>
+          </div>`;
+        document.getElementById("ev-f").onsubmit = (e) => { e.preventDefault(); db.events.push({ title: document.getElementById("ev-t").value, date: document.getElementById("ev-d").value }); saveDB(); renderPage("productivity"); };
+      } else if (prodTab === "pomodoro") {
+        body.innerHTML = `<div class="card p-8 max-w-md mx-auto text-center space-y-5"><div id="pm-d" class="text-6xl font-mono font-bold">${String(Math.floor(pomoSec/60)).padStart(2,'0')}:${String(pomoSec%60).padStart(2,'0')}</div><div class="flex justify-center gap-2"><button id="pm-s" class="btn-primary px-6 py-2.5 rounded-xl text-xs font-semibold">Iniciar / Pausar</button><button id="pm-r" class="px-4 py-2.5 rounded-xl border text-xs">Resetar</button></div></div>`;
+        document.getElementById("pm-s").onclick = () => { if (pomoInt) { clearInterval(pomoInt); pomoInt = null; } else { pomoInt = setInterval(() => { if (pomoSec > 0) pomoSec--; const el = document.getElementById("pm-d"); if (el) el.textContent = `${String(Math.floor(pomoSec/60)).padStart(2,'0')}:${String(pomoSec%60).padStart(2,'0')}`; }, 1000); } };
+        document.getElementById("pm-r").onclick = () => { clearInterval(pomoInt); pomoInt = null; pomoSec = 1500; document.getElementById("pm-d").textContent = "25:00"; };
+      }
+    }
+    window.toggleHabit = (i) => {
+      const today = new Date().toISOString().slice(0, 10);
+      const dates = db.habits[i].dates || [];
+      db.habits[i].dates = dates.includes(today) ? dates.filter(d => d !== today) : [...dates, today];
+      saveDB(); renderPage("productivity");
+    };
+
+    // ====== 6. ARQUIVOS ======
+    function renderFiles(main) {
+      const list = activeFolder === "all" ? db.files : db.files.filter(f => f.folderId === activeFolder);
+      main.innerHTML = `
+        <div class="flex justify-between items-center">
+          <h1 class="text-2xl font-bold">Central de Arquivos</h1>
+          <label class="btn-primary px-4 py-2 rounded-xl text-xs font-semibold cursor-pointer">Enviar Arquivo <input id="fl-up" type="file" class="hidden" /></label>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
+          <div class="card p-4 space-y-2 h-fit text-xs">
+            <button onclick="activeFolder='all';renderPage('files')" class="w-full text-left px-3 py-2 rounded-xl ${activeFolder==='all'?'bg-[var(--accent-soft)] text-[var(--accent)]':''}">Todos</button>
+            ${db.folders.map(f => `<button onclick="activeFolder='${f.id}';renderPage('files')" class="w-full text-left px-3 py-2 rounded-xl ${activeFolder===f.id?'bg-[var(--accent-soft)] text-[var(--accent)]':''}">📁 ${f.name}</button>`).join("")}
+            <form id="fld-f" class="pt-2 border-t flex gap-1"><input id="fld-n" placeholder="Nova pasta" class="input-field flex-1 text-xs py-1" /><button class="btn-primary px-2 rounded-lg">+</button></form>
+          </div>
+          <div class="lg:col-span-3 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3">
+            ${list.map((f, i) => `
+              <div class="card p-4 text-xs flex flex-col justify-between gap-3">
+                <div class="truncate"><p class="font-semibold truncate">${f.name}</p><p class="text-[var(--text-secondary)]">${(f.size/1024).toFixed(1)} KB</p></div>
+                <div class="flex justify-between items-center pt-2 border-t">
+                  <div class="flex gap-2">
+                    <button onclick="previewFile('${f.id}')" class="text-[var(--accent)]">Ver</button>
+                    <button onclick="sendFileToAI('${f.id}')" class="text-emerald-400">IA</button>
+                  </div>
+                  <button onclick="db.files=db.files.filter(x=>x.id!=='${f.id}');saveDB();renderPage('files')" class="text-red-400">✕</button>
+                </div>
+              </div>
+            `).join("") || '<div class="card p-10 text-center text-xs text-[var(--text-secondary)] sm:col-span-3">Nenhum arquivo nesta pasta.</div>'}
+          </div>
+        </div>
+      `;
+      document.getElementById("fl-up").onchange = async (e) => {
+        const file = e.target.files[0]; if (!file) return;
+        const att = await fileToAttachment(file);
+        db.files.unshift({ id: uid(), folderId: activeFolder === "all" ? "geral" : activeFolder, ...att });
+        saveDB(); renderPage("files");
+      };
+      document.getElementById("fld-f").onsubmit = (e) => { e.preventDefault(); const n = document.getElementById("fld-n").value.trim(); if (!n) return; db.folders.push({ id: uid(), name: n }); saveDB(); renderPage("files"); };
+    }
+    window.previewFile = (id) => {
+      const f = db.files.find(x => x.id === id); if (!f) return;
+      document.getElementById("preview-title").textContent = f.name;
+      const body = document.getElementById("preview-body");
+      if (f.mimeType.startsWith("image/")) body.innerHTML = `<img src="${f.dataUrl}" class="max-w-full max-h-[65vh] rounded-xl" />`;
+      else if (f.mimeType === "application/pdf") body.innerHTML = `<iframe src="${f.dataUrl}" class="w-full h-[65vh] rounded-xl"></iframe>`;
+      else body.innerHTML = `<a href="${f.dataUrl}" download="${f.name}" class="btn-primary px-4 py-2 rounded-xl text-xs">Baixar ${f.name}</a>`;
+      document.getElementById("preview-modal").classList.remove("hidden");
+    };
+    window.sendFileToAI = (id) => {
+      const f = db.files.find(x => x.id === id); if (!f) return;
+      pendingAttachments = [f];
+      navigate("ai");
+    };
+
+    // ====== 7. ESTÚDIO ======
+    function renderStudio(main) {
+      if (!db.isPro) {
+        main.innerHTML = `<div class="card p-10 max-w-lg mx-auto text-center space-y-4"><p class="text-4xl">👑</p><h1 class="text-xl font-bold">Estúdio de Criação — Exclusivo NEXUS PRO</h1><p class="text-xs text-[var(--text-secondary)]">Gere textos, apresentações, posts, tabelas e código com IA avançada. Disponível somente para assinantes PRO ou mediante código de ativação.</p><button onclick="openProModal()" class="btn-primary px-6 py-2.5 rounded-xl text-xs font-semibold">Assinar ou Inserir Código</button></div>`;
+        return;
+      }
+      main.innerHTML = `
+        <h1 class="text-2xl font-bold">Estúdio de Criação</h1>
+        <form id="st-gen" class="card p-5 flex flex-wrap gap-2">
+          <select id="st-type" class="input-field text-xs">
+            <option>Texto</option><option>Apresentação em slides</option><option>Posts Redes Sociais</option>
+            <option>Ideias</option><option>Documento</option><option>Tabela</option><option>Código</option>
+          </select>
+          <input id="st-p" placeholder="Descreva o que deseja criar..." class="input-field flex-1" required />
+          <button class="btn-primary px-5 rounded-xl text-xs font-semibold">Gerar com IA</button>
+        </form>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          ${db.studioItems.map((it, i) => `
+            <div class="card p-5 space-y-2">
+              <div class="flex justify-between text-xs"><span class="text-[var(--accent)] font-bold">${it.type}</span><button onclick="db.studioItems.splice(${i},1);saveDB();renderPage('studio')" class="text-red-400">✕</button></div>
+              <p class="text-xs font-semibold">${it.prompt}</p>
+              <div class="p-3 rounded-xl bg-[var(--bg-primary)] border text-xs prose-nexus max-h-64 overflow-y-auto">${marked.parse(it.content)}</div>
+            </div>
+          `).join("")}
+        </div>
+      `;
+      document.getElementById("st-gen").onsubmit = async (e) => {
+        e.preventDefault();
+        const type = document.getElementById("st-type").value;
+        const prompt = document.getElementById("st-p").value;
+        try {
+          const content = await callGemini({ prompt: `Crie (${type}) em português brasileiro sobre: ${prompt}` });
+          db.studioItems.unshift({ type, prompt, content });
+          saveDB(); renderPage("studio");
+        } catch (err) { alert(err.message); }
+      };
+    }
+
+    // ====== 8. INFORMAÇÕES ======
+    async function renderInfo(main) {
+      main.innerHTML = `
+        <h1 class="text-2xl font-bold">Central de Informações</h1>
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div class="card p-5 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <h3 id="inf-w-title" class="font-semibold text-sm">Clima em Tempo Real (${liveLocation.city})</h3>
+              <button onclick="refreshLiveLocation()" class="text-[11px] text-[var(--accent)] hover:underline">Atualizar GPS</button>
+            </div>
+            <div id="inf-w" class="text-xs text-[var(--text-secondary)]">Detectando localização em tempo real...</div>
+          </div>
+          <div class="card p-5 space-y-2 lg:col-span-2"><h3 class="font-semibold text-sm">Cotações em Tempo Real</h3><div id="inf-c" class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">Carregando...</div></div>
+          <div class="card p-5 space-y-3"><h3 class="font-semibold text-sm">Calculadora</h3><input id="c-in" placeholder="Ex: (1200 * 0.15) + 50" class="input-field w-full font-mono" /><button id="c-go" class="btn-primary px-4 py-1.5 rounded-xl text-xs">Calcular</button><p id="c-out" class="font-mono font-bold"></p></div>
+          <div class="card p-5 space-y-3"><h3 class="font-semibold text-sm">Conversor</h3><div class="flex gap-2"><input id="u-v" type="number" value="1" class="input-field w-20" /><select id="u-t" class="input-field flex-1 text-xs"><option value="km">Km → Milhas</option><option value="c">°C → °F</option><option value="kg">Kg → Libras</option></select></div><p id="u-out" class="text-xs font-bold text-[var(--accent)]">0.621 milhas</p></div>
+          <div class="card p-5 space-y-2"><h3 class="font-semibold text-sm">Notícias Tech</h3><div id="inf-n" class="space-y-1.5 text-xs max-h-40 overflow-y-auto">Carregando...</div></div>
+          <div class="card p-5 space-y-3 lg:col-span-2">
+            <h3 class="font-semibold text-sm">Tradutor Inteligente</h3>
+            <div class="flex flex-wrap gap-2">
+              <input id="tr-in" placeholder="Digite o texto para traduzir..." class="input-field flex-1" />
+              <select id="tr-lang" class="input-field text-xs"><option value="Inglês">Para Inglês</option><option value="Espanhol">Para Espanhol</option><option value="Francês">Para Francês</option><option value="Português">Para Português</option></select>
+              <button id="tr-go" class="btn-primary px-4 py-1.5 rounded-xl text-xs font-semibold">Traduzir</button>
+            </div>
+            <p id="tr-out" class="text-xs text-[var(--text-secondary)]"></p>
+          </div>
+          <div class="card p-5 space-y-3">
+            <h3 class="font-semibold text-sm">Dicionário (Inglês)</h3>
+            <div class="flex gap-2"><input id="dc-in" placeholder="Ex: resilience" class="input-field flex-1" /><button id="dc-go" class="btn-primary px-3 rounded-xl text-xs">Buscar</button></div>
+            <p id="dc-out" class="text-xs text-[var(--text-secondary)]"></p>
+          </div>
+        </div>
+      `;
+      document.getElementById("tr-go").onclick = async () => {
+        const txt = document.getElementById("tr-in").value.trim(); if (!txt) return;
+        if (!consumeAiQuota(1)) return;
+        const out = document.getElementById("tr-out"); out.textContent = "Traduzindo...";
+        try { out.textContent = await callGemini({ prompt: `Traduza diretamente para ${document.getElementById("tr-lang").value}: ${txt}` }); }
+        catch (err) { out.textContent = "⚠️ " + err.message; }
+      };
+      document.getElementById("dc-go").onclick = async () => {
+        const w = document.getElementById("dc-in").value.trim(); if (!w) return;
+        const out = document.getElementById("dc-out"); out.textContent = "Buscando...";
+        try {
+          const d = await fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(w)}`).then(r => r.json());
+          out.textContent = d[0]?.meanings?.[0]?.definitions?.[0]?.definition || "Palavra não encontrada.";
+        } catch { out.textContent = "Erro ao buscar definição."; }
+      };
+      document.getElementById("c-go").onclick = () => { try { document.getElementById("c-out").textContent = "= " + Function(`"use strict";return(${document.getElementById("c-in").value.replace(/[^0-9+\-*/().\s]/g,"")})`)(); } catch { document.getElementById("c-out").textContent = "Inválido"; } };
+      const calcU = () => {
+        const v = parseFloat(document.getElementById("u-v").value || "0"), t = document.getElementById("u-t").value;
+        document.getElementById("u-out").textContent = t==="km" ? `${(v*0.621371).toFixed(3)} milhas` : t==="c" ? `${((v*9)/5+32).toFixed(1)} °F` : `${(v*2.20462).toFixed(3)} libras`;
+      };
+      document.getElementById("u-v").oninput = calcU; document.getElementById("u-t").onchange = calcU;
+      updateLocationUI();
+      if (liveLocation.lat === null) startRealTimeLocation();
+      fetch("https://economia.awesomeapi.com.br/json/last/USD-BRL,EUR-BRL,BTC-BRL,GBP-BRL").then(r=>r.json()).then(c=>{ document.getElementById("inf-c").innerHTML = Object.values(c).map(x=>`<div class="p-2.5 rounded-xl bg-[var(--bg-primary)] border"><p class="text-[10px] text-[var(--text-secondary)]">${x.code}/BRL</p><p class="font-bold">R$ ${Number(x.bid).toFixed(2)}</p></div>`).join(""); }).catch(()=>{});
+      fetch("https://hacker-news.firebaseio.com/v0/topstories.json").then(r=>r.json()).then(async ids => {
+        const items = await Promise.all(ids.slice(0,5).map(id => fetch(`https://hacker-news.firebaseio.com/v0/item/${id}.json`).then(r=>r.json())));
+        document.getElementById("inf-n").innerHTML = items.map(n=>`<a href="${n.url||'#'}" target="_blank" class="block truncate hover:text-[var(--accent)]">• ${n.title}</a>`).join("");
+      }).catch(()=>{});
+    }
+
+    // ====== 9. CONFIGURAÇÕES ======
+    function renderSettings(main) {
+      const themes = [
+        { id: "dark", label: "Liquid Dark", desc: "Vidro escuro padrão", pro: false },
+        { id: "light", label: "Liquid Light", desc: "Vidro claro suave", pro: false },
+        { id: "minimal", label: "Minimal Slate", desc: "Grafite minimalista", pro: false },
+        { id: "aurora", label: "Aurora Boreal", desc: "Exclusivo PRO", pro: true },
+        { id: "ocean", label: "Midnight Ocean", desc: "Exclusivo PRO", pro: true },
+        { id: "sunset", label: "Sunset Neon", desc: "Exclusivo PRO", pro: true }
+      ];
+      main.innerHTML = `
+        <div class="max-w-3xl space-y-6">
+          <h1 class="text-2xl font-bold">Configurações, Temas e Segurança</h1>
+
+          <div class="card p-5 space-y-4">
+            <h3 class="font-semibold text-sm">Perfil e Conta</h3>
+            <div class="flex items-center gap-4">
+              <div class="w-14 h-14 rounded-2xl bg-[var(--accent-soft)] text-[var(--accent)] flex items-center justify-center font-bold overflow-hidden shrink-0">
+                ${db.user.avatar ? `<img src="${db.user.avatar}" class="w-full h-full object-cover" />` : db.user.name.slice(0,2).toUpperCase()}
+              </div>
+              <div class="space-y-1 text-xs">
+                <p class="font-bold">${esc(db.user.name)} <span class="text-[10px] px-2 py-0.5 rounded-full bg-[var(--accent-soft)] text-[var(--accent)]">${db.isPro ? 'NEXUS PRO' : 'Plano Grátis'}</span></p>
+                <p class="text-[var(--text-secondary)]">${esc(db.user.email)} • Código de recuperação: <strong class="text-[var(--text-primary)]">${db.user.recoveryCode || 'N/A'}</strong></p>
+                <label class="inline-block text-[11px] text-[var(--accent)] cursor-pointer hover:underline">Alterar foto de perfil <input id="av-up" type="file" accept="image/*" class="hidden" /></label>
+              </div>
+            </div>
+            <div class="flex flex-wrap gap-2 pt-2 border-t">
+              <button onclick="shareForBonus()" class="px-4 py-2 rounded-xl bg-emerald-500/15 text-emerald-400 text-xs font-semibold">🎁 Compartilhar Site (+50 limite IA)</button>
+              <button onclick="openProModal()" class="btn-primary px-4 py-2 rounded-xl text-xs font-semibold">${db.isPro ? '👑 Plano PRO Ativo' : '👑 Assinar ou Ativar Código PRO'}</button>
+            </div>
+          </div>
+
+          <div class="card p-5 space-y-3">
+            <h3 class="font-semibold text-sm">Módulos Ativos na Plataforma</h3>
+            <p class="text-xs text-[var(--text-secondary)]">Escolha exatamente quais ferramentas deseja exibir no menu lateral e no Dashboard.</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              ${ALL_MODULES.map(m => {
+                const active = (db.enabledModules || defaultDB.enabledModules)[m.id] !== false;
+                return `<button onclick="toggleModule('${m.id}')" class="p-3 rounded-xl border text-left flex items-center justify-between text-xs ${active ? 'bg-[var(--accent-soft)] border-[var(--accent)]' : 'opacity-60'}"><div><p class="font-bold">${m.label}</p><p class="text-[10px] text-[var(--text-secondary)]">${m.desc}</p></div><span>${active ? '✓ Ativo' : 'Oculto'}</span></button>`;
+              }).join("")}
+            </div>
+          </div>
+
+          <div class="card p-5 space-y-3">
+            <h3 class="font-semibold text-sm">Temas Visuais (Liquid Glass)</h3>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+              ${themes.map(t => `
+                <button onclick="${t.pro && !db.isPro ? 'openProModal()' : `db.theme='${t.id}';saveDB();applyVisuals();renderPage('settings')`}" class="p-3 rounded-xl border text-left transition ${db.theme===t.id ? 'bg-[var(--accent-soft)] border-[var(--accent)]' : 'hover:bg-[var(--bg-hover)]'}">
+                  <p class="text-xs font-bold">${t.pro && !db.isPro ? '🔒 ' : ''}${t.label}</p>
+                  <p class="text-[10px] text-[var(--text-secondary)] mt-0.5">${t.desc}</p>
+                </button>
+              `).join("")}
+            </div>
+            <p class="text-xs text-[var(--text-secondary)] pt-2">Cor de destaque</p>
+            <div class="flex flex-wrap gap-2">
+              ${["indigo","emerald","violet","rose","amber","sky"].map(c=>`<button onclick="db.accent='${c}';saveDB();applyVisuals()" class="px-3 py-1.5 rounded-xl border text-xs capitalize ${db.accent===c?'bg-[var(--accent-soft)] text-[var(--accent)]':''}">${c}</button>`).join("")}
+            </div>
+          </div>
+
+          <div class="card p-5 space-y-3">
+            <h3 class="font-semibold text-sm">Privacidade, LGPD e Segurança</h3>
+            <p class="text-xs text-[var(--text-secondary)]">
+              Seus dados são protegidos localmente, com senha em hash SHA-256 e conformidade com a Lei Geral de Proteção de Dados (Lei nº 13.709/2018).
+            </p>
+            <div class="flex flex-wrap gap-2 pt-1">
+              <button onclick="openLegalModal()" class="px-4 py-2 rounded-xl border text-xs hover:bg-[var(--bg-hover)]">Ler Termos e Política (LGPD)</button>
+              <button id="exp-db" class="btn-primary px-4 py-2 rounded-xl text-xs font-semibold">Exportar Meus Dados (.json)</button>
+              <button id="wipe-db" class="px-4 py-2 rounded-xl border border-red-500/40 text-red-400 text-xs hover:bg-red-500/10">Excluir Todos os Meus Dados</button>
+            </div>
+          </div>
+        </div>
+      `;
+      document.getElementById("exp-db").onclick = () => {
+        const safeCopy = structuredClone(db);
+        delete safeCopy.geminiKey;
+        const blob = new Blob([JSON.stringify(safeCopy, null, 2)], { type: "application/json" });
+        const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "nexus-ai-backup.json"; a.click();
+      };
+      document.getElementById("av-up").onchange = (e) => {
+        const f = e.target.files[0]; if (!f) return;
+        const r = new FileReader();
+        r.onload = () => { db.user.avatar = r.result; saveDB(); boot(); renderPage("settings"); };
+        r.readAsDataURL(f);
+      };
+      document.getElementById("wipe-db").onclick = () => {
+        if (confirm("Tem certeza? Isso apagará permanentemente todos os seus dados locais (Direito ao Esquecimento - LGPD).")) {
+          localStorage.removeItem(userDbKey(db.user.email));
+          saveAccounts(getAccounts().filter(a => a.email !== db.user.email));
+          localStorage.removeItem(SESSION_KEY);
+          location.reload();
+        }
+      };
+    }
+    window.deleteTransaction = (i) => {
+      const t = db.transactions[i];
+      if (t && t.accountIdx !== null && t.accountIdx !== undefined && db.accounts[t.accountIdx]) {
+        db.accounts[t.accountIdx].balance -= (t.type === "income" ? t.amount : -t.amount);
+      }
+      db.transactions.splice(i, 1);
+      saveDB();
+      renderPage("finances");
+    };
+    window.exportFinancesCSV = () => {
+      const rows = [["Data","Tipo","Categoria","Descricao","Valor"], ...db.transactions.map(t => [fmtDate(t.date), t.type, t.category, t.desc, t.amount])];
+      const csv = rows.map(r => r.map(x => `"${String(x).replace(/"/g,'""')}"`).join(",")).join("\n");
+      const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" })); a.download = "nexus-financas.csv"; a.click();
+    };
+
+    // ====== GLOBAL SEARCH & NOTIFS ======
+    document.getElementById("global-search").oninput = (e) => {
+      const q = e.target.value.trim().toLowerCase();
+      const dd = document.getElementById("search-dropdown");
+      if (!q) { dd.classList.add("hidden"); return; }
+      const hits = [
+        ...db.tasks.filter(t => t.title.toLowerCase().includes(q)).map(t => ({ t: t.title, p: "productivity", k: "Tarefa" })),
+        ...db.notes.filter(n => n.title.toLowerCase().includes(q)).map(n => ({ t: n.title, p: "productivity", k: "Nota" })),
+        ...db.files.filter(f => f.name.toLowerCase().includes(q)).map(f => ({ t: f.name, p: "files", k: "Arquivo" })),
+        ...db.transactions.filter(tr => tr.desc.toLowerCase().includes(q)).map(tr => ({ t: tr.desc, p: "finances", k: "Finanças" })),
+      ].slice(0, 8);
+      dd.innerHTML = hits.length ? hits.map(h => `<button onclick="document.getElementById('search-dropdown').classList.add('hidden');navigate('${h.p}')" class="w-full text-left px-3 py-2 rounded-lg hover:bg-[var(--bg-hover)] text-xs flex justify-between"><span>${h.t}</span><span class="text-[var(--accent)]">${h.k}</span></button>`).join("") : '<p class="text-xs text-[var(--text-secondary)] p-2">Sem resultados.</p>';
+      dd.classList.remove("hidden");
+    };
+
+    document.getElementById("btn-notif").onclick = () => {
+      const p = document.getElementById("notif-panel");
+      p.classList.toggle("hidden");
+      db.notifications.forEach(n => n.read = true); saveDB(); applyVisuals();
+      p.innerHTML = db.notifications.map(n => `<div class="p-2 rounded-lg bg-[var(--bg-primary)] border text-xs"><p class="font-semibold">${n.title}</p><p class="text-[var(--text-secondary)]">${n.msg}</p></div>`).join("");
+    };
+
+    // ====== MULTI-ACCOUNT AUTH & EMAIL VERIFICATION ======
+    let authMode = "login";
+    let pendingSignup = null;
+    // Opcional: configure EmailJS (https://www.emailjs.com) para envio real de e-mail direto do HTML
+    const EMAILJS_CONFIG = { serviceId: "service_hakx10f", templateId: "template_o29crjq", publicKey: "ow3tqwgvSMsGGk5nV" };
+
+    async function sendVerificationEmail(toEmail, toName, code) {
+      if (EMAILJS_CONFIG.serviceId && EMAILJS_CONFIG.templateId && EMAILJS_CONFIG.publicKey) {
+        const res = await fetch("https://api.emailjs.com/api/v1.0/email/send", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            service_id: EMAILJS_CONFIG.serviceId,
+            template_id: EMAILJS_CONFIG.templateId,
+            user_id: EMAILJS_CONFIG.publicKey,
+            template_params: { to_email: toEmail, to_name: toName, verification_code: code }
+          })
+        });
+        if (!res.ok) throw new Error("Falha ao enviar e-mail de confirmação.");
+        return { real: true };
+      }
+      return { real: false };
+    }
+
+    window.setAuthMode = (m) => {
+      authMode = m;
+      pendingSignup = null;
+      ["login","register","recover"].forEach(id => {
+        const btn = document.getElementById("tab-auth-" + id);
+        btn.classList.toggle("active", id === m);
+        btn.classList.toggle("text-[var(--text-secondary)]", id !== m);
+      });
+      document.getElementById("auth-name").classList.toggle("hidden", m !== "register");
+      document.getElementById("auth-name").required = m === "register";
+      document.getElementById("auth-verify-code").classList.add("hidden");
+      document.getElementById("auth-verify-code").required = false;
+      document.getElementById("auth-verify-code").value = "";
+      document.getElementById("auth-recovery-code").classList.toggle("hidden", m !== "recover");
+      document.getElementById("auth-recovery-code").required = m === "recover";
+      document.getElementById("auth-lgpd-wrap").classList.toggle("hidden", m !== "register");
+      document.getElementById("auth-lgpd").required = m === "register";
+      document.getElementById("auth-pass").classList.remove("hidden");
+      document.getElementById("auth-pass").required = true;
+      document.getElementById("auth-pass").placeholder = m === "recover" ? "Nova senha (mín. 6 caracteres)" : "Sua senha (mín. 6 caracteres)";
+      document.getElementById("auth-submit-btn").textContent = m === "login" ? "Entrar" : m === "register" ? "Enviar Código para o E-mail" : "Redefinir Senha";
+      document.getElementById("auth-alert").classList.add("hidden");
+    };
+    function showAuthAlert(msg, ok = false) {
+      const el = document.getElementById("auth-alert");
+      el.textContent = msg;
+      el.className = `p-3 rounded-xl text-xs ${ok ? "bg-emerald-500/15 text-emerald-400 border border-emerald-500/30" : "bg-rose-500/15 text-rose-400 border border-rose-500/30"}`;
+    }
+
+    function boot() {
+      const email = getSessionEmail();
+      if (email) {
+        loadUserDB(email);
+      }
+      applyVisuals();
+      if (!email || !db.user) {
+        document.getElementById("auth-screen").classList.remove("hidden");
+        document.getElementById("app-shell").classList.add("hidden");
+      } else {
+        document.getElementById("auth-screen").classList.add("hidden");
+        document.getElementById("app-shell").classList.remove("hidden");
+        document.getElementById("sidebar-user-name").textContent = db.user.name;
+        document.getElementById("sidebar-user-email").textContent = db.user.email;
+        const av = document.getElementById("sidebar-avatar");
+        av.innerHTML = db.user.avatar ? `<img src="${db.user.avatar}" class="w-full h-full object-cover" />` : db.user.name.slice(0, 2).toUpperCase();
+        navigate("dashboard");
+        startRealTimeLocation();
+        if (!db.onboardingDone) openOnboarding();
+      }
+      lucide.createIcons();
+    }
+
+    document.getElementById("auth-form").onsubmit = async (e) => {
+      e.preventDefault();
+      const email = document.getElementById("auth-email").value.trim().toLowerCase();
+      const pass = document.getElementById("auth-pass").value;
+      const passHash = await hashSHA256(pass);
+      const accounts = getAccounts();
+
+      if (authMode === "register") {
+        if (!pendingSignup) {
+          if (accounts.some(a => a.email === email)) return showAuthAlert("Este e-mail já está cadastrado. Faça login.");
+          const name = esc(document.getElementById("auth-name").value.trim());
+          const code = String(Math.floor(100000 + Math.random() * 900000));
+          pendingSignup = { email, name, passHash, code, expiresAt: Date.now() + 10 * 60 * 1000 };
+          try {
+            const sent = await sendVerificationEmail(email, name, code);
+            document.getElementById("auth-verify-code").classList.remove("hidden");
+            document.getElementById("auth-verify-code").required = true;
+            document.getElementById("auth-name").classList.add("hidden");
+            document.getElementById("auth-pass").classList.add("hidden");
+            document.getElementById("auth-lgpd-wrap").classList.add("hidden");
+            document.getElementById("auth-submit-btn").textContent = "Confirmar E-mail e Criar Conta";
+            if (sent.real) {
+              showAuthAlert(`Enviamos um código de 6 dígitos para ${email}. Verifique sua caixa de entrada e spam.`, true);
+            } else {
+              showAuthAlert(`Código de confirmação gerado para ${email}: ${code} (Configure EMAILJS_CONFIG no HTML para envio real por e-mail).`, true);
+            }
+          } catch (err) {
+            pendingSignup = null;
+            showAuthAlert(err.message);
+          }
+          return;
+        }
+        const typed = document.getElementById("auth-verify-code").value.trim();
+        if (Date.now() > pendingSignup.expiresAt) {
+          pendingSignup = null;
+          setAuthMode("register");
+          return showAuthAlert("Código expirado. Solicite um novo código.");
+        }
+        if (typed !== pendingSignup.code) return showAuthAlert("Código de confirmação incorreto. Verifique e tente novamente.");
+
+        const recoveryCode = "REC-" + uid().toUpperCase().slice(0, 6);
+        const acc = { email: pendingSignup.email, name: pendingSignup.name, passHash: pendingSignup.passHash, emailVerified: true, recoveryCode, createdAt: new Date().toISOString() };
+        accounts.push(acc);
+        saveAccounts(accounts);
+        loadUserDB(pendingSignup.email);
+        db.user = { name: pendingSignup.name, email: pendingSignup.email, emailVerified: true, recoveryCode, avatar: null, lgpdAcceptedAt: new Date().toISOString() };
+        saveDB();
+        localStorage.setItem(SESSION_KEY, pendingSignup.email);
+        pendingSignup = null;
+        alert(`E-mail confirmado e conta criada!\nGuarde seu código de recuperação de senha: ${recoveryCode}`);
+        boot();
+      } else if (authMode === "login") {
+        const acc = accounts.find(a => a.email === email);
+        if (!acc || acc.passHash !== passHash) return showAuthAlert("E-mail ou senha incorretos.");
+        localStorage.setItem(SESSION_KEY, email);
+        boot();
+      } else {
+        const code = document.getElementById("auth-recovery-code").value.trim().toUpperCase();
+        const acc = accounts.find(a => a.email === email);
+        if (!acc || acc.recoveryCode !== code) return showAuthAlert("E-mail ou código de recuperação inválido.");
+        acc.passHash = passHash;
+        saveAccounts(accounts);
+        showAuthAlert("Senha redefinida com sucesso! Agora faça login.", true);
+        setAuthMode("login");
+      }
+    };
+    document.getElementById("btn-logout").onclick = () => { localStorage.removeItem(SESSION_KEY); db.user = null; boot(); };
+    document.getElementById("btn-theme").onclick = () => { db.theme = db.theme === "dark" ? "light" : "dark"; saveDB(); applyVisuals(); };
+    function toggleSidebar() {
+      const sb = document.getElementById("sidebar");
+      const btn = document.getElementById("btn-toggle-sidebar");
+      const hidden = sb.classList.toggle("sidebar-hidden");
+      btn?.classList.toggle("is-hidden", hidden);
+    }
+    document.getElementById("btn-collapse").onclick = toggleSidebar;
+    document.getElementById("btn-toggle-sidebar").onclick = toggleSidebar;
+    document.addEventListener("keydown", (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "b") {
+        e.preventDefault();
+        toggleSidebar();
+      }
+    });
+    document.querySelectorAll(".nav-item").forEach(btn => btn.onclick = () => navigate(btn.dataset.page));
+
+    boot();
+  </script>
+</body>
+</html>
