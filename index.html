@@ -1553,6 +1553,7 @@
         const imgs = (db.studioItems || []).filter(it => it.imageUrl);
         sbody.innerHTML = `
           <div class="space-y-5">
+            ${!db.isPro ? `<div class="card overflow-hidden">${renderQuotaBar()}</div>` : ""}
             <form id="img-gen-form" class="card p-5 space-y-4">
               <div class="space-y-2">
                 <label class="text-xs font-semibold">Descreva sua imagem em detalhes</label>
@@ -1633,6 +1634,7 @@
 
         document.getElementById("img-gen-form").onsubmit = async (e) => {
           e.preventDefault();
+          if (!consumeAiQuota(5)) return;
           const prompt = document.getElementById("img-prompt").value.trim();
           const style = document.getElementById("img-style").value;
           const ratio = document.getElementById("img-ratio").value;
@@ -1705,6 +1707,7 @@
     }
     window.regenImage = (idx) => {
       const it = db.studioItems[idx]; if (!it) return;
+      if (!consumeAiQuota(5)) return;
       const seed = Math.floor(Math.random() * 9999999);
       const p = it.params || { w: 1024, h: 1024, model: "flux" };
       it.imageUrl = `https://image.pollinations.ai/prompt/${encodeURIComponent(it.content)}?width=${p.w}&height=${p.h}&model=${encodeURIComponent(p.model)}&seed=${seed}&nologo=true&enhance=true`;
