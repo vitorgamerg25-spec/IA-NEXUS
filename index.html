@@ -153,6 +153,67 @@
       85% { opacity: 0.75; }
       100% { transform: translateY(105vh) rotate(360deg); opacity: 0; }
     }
+    /* Neve realista e gorros estratégicos do Tema de Natal */
+    .snow-flake {
+      position: absolute;
+      top: -16px;
+      border-radius: 9999px;
+      background: radial-gradient(circle at 35% 35%, #ffffff 0%, rgba(226, 232, 240, 0.85) 65%, rgba(255, 255, 255, 0) 100%);
+      box-shadow: 0 0 6px rgba(255, 255, 255, 0.55);
+      animation: snowFall linear infinite;
+      pointer-events: none;
+    }
+    @keyframes snowFall {
+      0% { transform: translate3d(0, -16px, 0); opacity: 0; }
+      10% { opacity: var(--snow-op, 0.85); }
+      50% { transform: translate3d(var(--snow-drift, 18px), 52vh, 0); }
+      90% { opacity: var(--snow-op, 0.85); }
+      100% { transform: translate3d(calc(var(--snow-drift, 18px) * -0.5), 106vh, 0); opacity: 0; }
+    }
+    .santa-hat {
+      display: none;
+      position: absolute;
+      pointer-events: none;
+      z-index: 30;
+      filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.45));
+    }
+    [data-theme="natal"] .santa-hat {
+      display: block;
+    }
+    [data-theme="natal"] header {
+      position: sticky;
+    }
+    [data-theme="natal"] header::after {
+      content: "";
+      position: absolute;
+      left: 0; right: 0; top: 0; height: 4px;
+      background: linear-gradient(90deg, rgba(255,255,255,0.65) 0%, rgba(255,255,255,0.18) 18%, rgba(255,255,255,0.72) 38%, rgba(255,255,255,0.12) 58%, rgba(255,255,255,0.68) 80%, rgba(255,255,255,0.28) 100%);
+      border-radius: 0 0 8px 8px;
+      pointer-events: none;
+      opacity: 0.7;
+    }
+    [data-theme="natal"] .card {
+      position: relative;
+      border-top: 2px solid rgba(255, 255, 255, 0.42) !important;
+      box-shadow: 0 12px 40px -10px rgba(0, 0, 0, 0.55), inset 0 4px 10px -4px rgba(255, 255, 255, 0.28), inset 0 -1px 1px rgba(255, 255, 255, 0.04);
+    }
+    [data-theme="natal"] .card::before {
+      content: "";
+      position: absolute;
+      top: -3px; left: 16px; width: 58px; height: 6px;
+      background: radial-gradient(ellipse at center, rgba(255,255,255,0.9) 0%, rgba(226,232,240,0.45) 65%, transparent 100%);
+      border-radius: 999px;
+      pointer-events: none;
+      opacity: 0.85;
+    }
+    [data-theme="natal"] #mobile-bottom-nav::before {
+      content: "";
+      position: absolute;
+      top: -2px; left: 8%; right: 8%; height: 4px;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.65) 22%, rgba(255,255,255,0.2) 50%, rgba(255,255,255,0.7) 78%, transparent);
+      border-radius: 999px;
+      pointer-events: none;
+    }
     #nexus-toast {
       position: fixed; bottom: 24px; right: 24px; z-index: 9999;
       padding: 12px 18px; border-radius: 14px; font-size: 12px; font-weight: 600;
@@ -381,9 +442,12 @@
     <!-- Sidebar -->
     <aside id="sidebar" class="shrink-0 border-r bg-[var(--bg-secondary)] flex flex-col h-screen sticky top-0">
       <div class="h-16 px-4 border-b flex items-center justify-between">
-        <div class="flex items-center gap-2.5 overflow-hidden">
-          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center shrink-0">
-            <i data-lucide="sparkles" class="w-5 h-5 text-white"></i>
+        <div class="flex items-center gap-2.5 overflow-visible">
+          <div class="relative shrink-0">
+            <svg class="santa-hat w-7 h-7 -top-3.5 -left-2 -rotate-12" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 40C14 20 26 10 42 12C48 13 52 17 54 22C46 21 38 25 36 33L12 40Z" fill="#dc2626"/><path d="M12 40C20 38 30 36 42 36C45 36 47 39 46 42C36 44 22 46 11 45C9 45 9 41 12 40Z" fill="#ffffff"/><circle cx="55" cy="24" r="5" fill="#ffffff"/></svg>
+            <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center">
+              <i data-lucide="sparkles" class="w-5 h-5 text-white"></i>
+            </div>
           </div>
           <div class="sidebar-label truncate">
             <div class="font-bold text-sm">NEXUS AI</div>
@@ -430,7 +494,10 @@
 
       <div class="p-3 border-t flex items-center justify-between gap-2">
         <div class="flex items-center gap-2 min-w-0 cursor-pointer" onclick="navigate('settings')">
-          <div id="sidebar-avatar" class="w-8 h-8 rounded-full bg-[var(--accent-soft)] text-[var(--accent)] flex items-center justify-center font-bold text-xs shrink-0 overflow-hidden"></div>
+          <div class="relative shrink-0">
+            <svg class="santa-hat w-6 h-6 -top-3 -left-1.5 -rotate-12" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 40C14 20 26 10 42 12C48 13 52 17 54 22C46 21 38 25 36 33L12 40Z" fill="#dc2626"/><path d="M12 40C20 38 30 36 42 36C45 36 47 39 46 42C36 44 22 46 11 45C9 45 9 41 12 40Z" fill="#ffffff"/><circle cx="55" cy="24" r="5" fill="#ffffff"/></svg>
+            <div id="sidebar-avatar" class="w-8 h-8 rounded-full bg-[var(--accent-soft)] text-[var(--accent)] flex items-center justify-center font-bold text-xs overflow-hidden"></div>
+          </div>
           <div class="sidebar-label min-w-0">
             <p id="sidebar-user-name" class="text-xs font-semibold truncate"></p>
             <p id="sidebar-user-email" class="text-[10px] text-[var(--text-secondary)] truncate"></p>
@@ -459,9 +526,12 @@
           <button id="btn-install-pwa" onclick="installPWA()" class="hidden inline-flex items-center gap-1.5 text-[11px] font-semibold px-3 py-1.5 rounded-full border hover:bg-[var(--bg-hover)] text-[var(--text-primary)]" title="Instalar NEXUS AI como aplicativo">
             📲 Instalar App
           </button>
-          <button id="btn-pro-badge" onclick="openProModal()" class="inline-flex items-center gap-1.5 text-[11px] font-semibold px-3 py-1.5 rounded-full btn-primary">
-            👑 Assinar PRO
-          </button>
+          <div class="relative shrink-0">
+            <svg class="santa-hat w-6 h-6 -top-3 -right-1.5 rotate-12 scale-x-[-1]" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 40C14 20 26 10 42 12C48 13 52 17 54 22C46 21 38 25 36 33L12 40Z" fill="#dc2626"/><path d="M12 40C20 38 30 36 42 36C45 36 47 39 46 42C36 44 22 46 11 45C9 45 9 41 12 40Z" fill="#ffffff"/><circle cx="55" cy="24" r="5" fill="#ffffff"/></svg>
+            <button id="btn-pro-badge" onclick="openProModal()" class="inline-flex items-center gap-1.5 text-[11px] font-semibold px-3 py-1.5 rounded-full btn-primary">
+              👑 Assinar PRO
+            </button>
+          </div>
           <button onclick="openLegalModal('privacy')" class="hidden sm:inline-flex items-center gap-1.5 text-[11px] px-2.5 py-1 rounded-full bg-[var(--accent-soft)] text-[var(--accent)]" title="Segurança e Privacidade (LGPD)">
             <i data-lucide="shield-check" class="w-3.5 h-3.5"></i> LGPD & Segurança
           </button>
@@ -2789,8 +2859,19 @@
     function renderSeasonalFx() {
       const box = document.getElementById("seasonal-fx");
       if (!box) return;
+      if (db.theme === "natal") {
+        box.innerHTML = Array.from({ length: 48 }, (_, i) => {
+          const left = (i * 2.1 + Math.random() * 3) % 100;
+          const size = 2.5 + (i % 5) * 1.1;
+          const dur = 7 + (i % 9) * 1.4;
+          const delay = -(Math.random() * 14);
+          const drift = (i % 2 === 0 ? 1 : -1) * (12 + (i % 5) * 7);
+          const op = (0.38 + (i % 4) * 0.16).toFixed(2);
+          return `<span class="snow-flake" style="left:${left}%;width:${size}px;height:${size}px;animation-duration:${dur}s;animation-delay:${delay}s;--snow-drift:${drift}px;--snow-op:${op}"></span>`;
+        }).join("");
+        return;
+      }
       const map = {
-        natal: ["❄️", "✨", "🎄"],
         anonovo: ["✨", "🎆", "🥂"],
         halloween: ["🎃", "✨", "🦇"],
         carnaval: ["🎊", "✨", "🎭"],
