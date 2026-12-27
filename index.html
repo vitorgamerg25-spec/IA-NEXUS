@@ -1585,10 +1585,10 @@
                 <div>
                   <label class="text-[11px] text-[var(--text-secondary)]">Motor de IA</label>
                   <select id="img-model" class="input-field w-full text-xs mt-1">
-                    <option value="flux">⚡ Flux (Alta Qualidade)</option>
+                    <option value="gpt-image-1">🤖 ChatGPT (gpt-image-1)</option>
+                    <option value="flux">⚡ Flux (Alternativo grátis)</option>
                     <option value="flux-realism">📸 Flux Realism</option>
                     <option value="flux-anime">🎌 Flux Anime</option>
-                    <option value="turbo">🚀 Turbo (Mais Rápido)</option>
                   </select>
                 </div>
               </div>
@@ -1645,12 +1645,26 @@
           btn.disabled = true; btn.textContent = "Gerando...";
           showToast("🎨 Criando sua imagem em alta qualidade...");
           try {
-            const engPrompt = await callGemini({
-              prompt: `Translate this image description to English and combine it naturally with the style "${style}"${neg ? ` (avoid: ${neg})` : ""}. Return ONLY the final English image prompt, no quotes, max 45 words: ${prompt}`
-            });
-            const seed = Math.floor(Math.random() * 9999999);
-            const imageUrl = `https://image.pollinations.ai/prompt/${encodeURIComponent(engPrompt.trim())}?width=${w}&height=${h}&model=${encodeURIComponent(model)}&seed=${seed}&nologo=true&enhance=true`;
-            db.studioItems.unshift({ type: "Imagem com IA", prompt, imageUrl, content: engPrompt.trim(), meta: `${model} • ${w}×${h}`, params: { w, h, model } });
+            if (model === "gpt-image-1") {
+              const sizeMap = { "1024x1024": "1024x1024", "1280x720": "1536x1024", "720x1280": "1024x1536", "1024x768": "1536x1024" };
+              const openaiSize = sizeMap[ratio] || "1024x1024";
+              const finalPrompt = `${prompt}. Style: ${style}.${neg ? ` Avoid: ${neg}.` : ""}`;
+              const r = await fetch("/api/image", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ prompt: finalPrompt, size: openaiSize, quality: "medium" })
+              });
+              const data = await r.json();
+              if (!r.ok) throw new Error(data.error || "Erro ao gerar imagem com ChatGPT.");
+              db.studioItems.unshift({ type: "Imagem com IA", prompt, imageUrl: data.imageUrl, content: finalPrompt, meta: `ChatGPT • ${openaiSize}`, params: { size: openaiSize, model: "gpt-image-1" } });
+            } else {
+              const engPrompt = await callGemini({
+                prompt: `Translate this image description to English and combine it naturally with the style "${style}"${neg ? ` (avoid: ${neg})` : ""}. Return ONLY the final English image prompt, no quotes, max 45 words: ${prompt}`
+              });
+              const seed = Math.floor(Math.random() * 9999999);
+              const imageUrl = `https://image.pollinations.ai/prompt/${encodeURIComponent(engPrompt.trim())}?width=${w}&height=${h}&model=${encodeURIComponent(model)}&seed=${seed}&nologo=true&enhance=true`;
+              db.studioItems.unshift({ type: "Imagem com IA", prompt, imageUrl, content: engPrompt.trim(), meta: `${model} • ${w}×${h}`, params: { w, h, model } });
+            }
             saveDB(); showToast("🖼️ Imagem criada!"); renderPage("studio");
           } catch (err) {
             alert(err.message);
@@ -1705,11 +1719,26 @@
         };
       }
     }
-    window.regenImage = (idx) => {
+    window.regenImage = async (idx) => {
       const it = db.studioItems[idx]; if (!it) return;
       if (!consumeAiQuota(5)) return;
-      const seed = Math.floor(Math.random() * 9999999);
       const p = it.params || { w: 1024, h: 1024, model: "flux" };
+      if (p.model === "gpt-image-1") {
+        showToast("🔄 Gerando nova variação com ChatGPT...");
+        try {
+          const r = await fetch("/api/image", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ prompt: it.content, size: p.size || "1024x1024", quality: "medium" })
+          });
+          const data = await r.json();
+          if (!r.ok) throw new Error(data.error || "Erro ao gerar variação.");
+          it.imageUrl = data.imageUrl;
+          saveDB(); showToast("🖼️ Nova variação pronta!"); renderPage("studio");
+        } catch (err) { alert(err.message); }
+        return;
+      }
+      const seed = Math.floor(Math.random() * 9999999);
       it.imageUrl = `https://image.pollinations.ai/prompt/${encodeURIComponent(it.content)}?width=${p.w}&height=${p.h}&model=${encodeURIComponent(p.model)}&seed=${seed}&nologo=true&enhance=true`;
       saveDB(); showToast("🔄 Gerando nova variação..."); renderPage("studio");
     };
