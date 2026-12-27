@@ -562,26 +562,9 @@
         justify-content: center;
         flex-shrink: 0;
       }
-      body.ai-mobile-full .ai-icon-btn.hidden {
-        display: none !important;
-      }
       body.ai-mobile-full .ai-icon-btn.send-ready {
         background: var(--accent);
         color: #ffffff;
-      }
-      body.ai-mobile-full.ai-keyboard-open #mobile-bottom-nav {
-        display: none !important;
-      }
-      body.ai-mobile-full.ai-keyboard-open .ai-shell {
-        height: 100dvh !important;
-      }
-      body.ai-mobile-full.ai-keyboard-open .ai-mobile-empty {
-        padding-top: 0.5rem;
-        padding-bottom: 0.75rem;
-        min-height: 0;
-      }
-      body.ai-mobile-full.ai-keyboard-open .ai-suggestion-stack {
-        display: none !important;
       }
     }
   </style>
@@ -1440,15 +1423,11 @@
           if (mobSend) mobSend.classList.toggle("hidden", !hasText);
           if (mobMicExp) mobMicExp.classList.toggle("hidden", hasText);
         };
-        mobInput.onfocus = () => {
-          pillBar.classList.add("expanded");
-          document.body.classList.add("ai-keyboard-open");
-        };
+        mobInput.onfocus = () => pillBar.classList.add("expanded");
         mobInput.onblur = () => {
           setTimeout(() => {
-            if (document.activeElement !== mobInput) {
-              document.body.classList.remove("ai-keyboard-open");
-              if (!mobInput.value.trim()) pillBar.classList.remove("expanded");
+            if (!mobInput.value.trim() && document.activeElement !== mobInput) {
+              pillBar.classList.remove("expanded");
             }
           }, 150);
         };
