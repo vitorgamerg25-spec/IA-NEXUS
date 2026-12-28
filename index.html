@@ -11,6 +11,7 @@
   <script src="https://unpkg.com/lucide@latest"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
       --bg-primary: #07080f;
@@ -429,8 +430,17 @@
         </label>
         <button id="auth-submit-btn" type="submit" class="btn-primary w-full py-2.5 rounded-xl text-sm font-semibold">Entrar</button>
       </form>
+      <div class="flex items-center gap-2 text-[10px] text-[var(--text-secondary)]">
+        <div class="flex-1 h-px bg-[var(--border-subtle)]"></div>
+        <span>ou</span>
+        <div class="flex-1 h-px bg-[var(--border-subtle)]"></div>
+      </div>
+      <button type="button" onclick="signInWithGoogle()" class="w-full py-2.5 rounded-xl border bg-white/5 hover:bg-white/10 text-xs font-semibold flex items-center justify-center gap-2 transition">
+        <svg class="w-4 h-4" viewBox="0 0 24 24"><path fill="#EA4335" d="M12 5c1.6 0 3 .6 4.1 1.6l3-3C17.2 1.8 14.8 1 12 1 7.4 1 3.5 3.6 1.6 7.4l3.5 2.7C6 7.2 8.8 5 12 5z"/><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.7-2.4 3.6l3.7 2.9c2.2-2 3.7-5 3.7-8.7z"/><path fill="#FBBC05" d="M5.1 14.9c-.2-.8-.4-1.8-.4-2.9s.2-2.1.4-2.9L1.6 6.4C.6 8.3 0 10.6 0 12s.6 3.7 1.6 5.6l3.5-2.7z"/><path fill="#34A853" d="M12 23c3.2 0 6-1.1 8-3l-3.7-2.9c-1.1.7-2.5 1.2-4.3 1.2-3.2 0-6-2.2-6.9-5.1L1.6 15.9C3.5 19.7 7.4 23 12 23z"/></svg>
+        Continuar com Google
+      </button>
       <p class="text-[11px] text-center text-[var(--text-secondary)]">
-        Contas isoladas com senha em hash SHA-256 e conformidade LGPD.
+        Sincronização na nuvem Supabase, hash SHA-256 e conformidade LGPD.
       </p>
     </div>
   </div>
@@ -740,6 +750,71 @@
       if (!db.user?.email) return;
       try { localStorage.setItem(userDbKey(db.user.email), JSON.stringify(db)); }
       catch { alert("Limite de armazenamento do navegador atingido. Exclua arquivos grandes na Central de Arquivos."); }
+      scheduleCloudSync();
+    }
+
+    // ====== SUPABASE CLOUD DB & GOOGLE LOGIN ======
+    const SUPABASE_URL = "https://mocpxobmctnubxygract.supabase.co";
+    const SUPABASE_ANON = "sb_publishable_fCbFoo19A6NFg9jif3-W2A_Q3fw_Suy";
+    let sbClient = null;
+    try {
+      if (window.supabase?.createClient) {
+        sbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON);
+      }
+    } catch {}
+    let cloudUserId = null;
+    let cloudSyncTimer = null;
+    function scheduleCloudSync() {
+      if (!sbClient || !cloudUserId) return;
+      clearTimeout(cloudSyncTimer);
+      cloudSyncTimer = setTimeout(async () => {
+        try {
+          const safeCopy = structuredClone(db);
+          delete safeCopy.geminiKey;
+          await sbClient.from("user_state").upsert({
+            user_id: cloudUserId,
+            email: db.user?.email || null,
+            data: safeCopy,
+            updated_at: new Date().toISOString()
+          });
+        } catch {}
+      }, 1200);
+    }
+    window.signInWithGoogle = async () => {
+      if (!sbClient) return showAuthAlert("SDK do Supabase ainda não carregou. Recarregue a página.");
+      const { error } = await sbClient.auth.signInWithOAuth({
+        provider: "google",
+        options: { redirectTo: window.location.origin }
+      });
+      if (error) showAuthAlert("Para ativar o Login com Google, habilite o provedor Google no painel do Supabase (Authentication → Providers → Google). " + error.message);
+    };
+    if (sbClient) {
+      sbClient.auth.onAuthStateChange(async (event, session) => {
+        if (session?.user && (event === "SIGNED_IN" || event === "INITIAL_SESSION")) {
+          cloudUserId = session.user.id;
+          const email = (session.user.email || "").toLowerCase();
+          if (!email) return;
+          localStorage.setItem(SESSION_KEY, email);
+          loadUserDB(email);
+          try {
+            const { data: row } = await sbClient.from("user_state").select("data").eq("user_id", cloudUserId).maybeSingle();
+            if (row?.data && Object.keys(row.data).length > 0) {
+              db = { ...structuredClone(defaultDB), ...row.data };
+            }
+          } catch {}
+          db.user = {
+            ...(db.user || {}),
+            name: db.user?.name || session.user.user_metadata?.full_name || email.split("@")[0],
+            email,
+            emailVerified: true,
+            avatar: db.user?.avatar || session.user.user_metadata?.avatar_url || null
+          };
+          saveDB();
+          boot();
+        } else if (event === "SIGNED_OUT") {
+          cloudUserId = null;
+        }
+      });
     }
     const uid = () => Math.random().toString(36).slice(2, 10);
     const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
