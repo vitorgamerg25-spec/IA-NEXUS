@@ -544,21 +544,6 @@
           <button type="button" onclick="openCmdPalette()" class="hidden md:inline-flex items-center gap-1.5 text-[11px] px-2.5 py-1 rounded-full border hover:bg-[var(--bg-hover)] text-[var(--text-secondary)]" title="Paleta de Comandos (Ctrl+K)">
             ⌨️ Ctrl+K
           </button>
-          <div class="relative">
-            <button type="button" onclick="toggleFocusAudio()" id="btn-focus-audio" class="inline-flex items-center gap-1 text-[11px] px-2.5 py-1 rounded-full border hover:bg-[var(--bg-hover)] text-[var(--text-secondary)]" title="Modo Foco / Sons Relaxantes">
-              🎧 <span class="hidden sm:inline">Foco</span>
-            </button>
-            <div id="focus-audio-panel" class="hidden absolute right-0 mt-2 w-60 card shadow-2xl p-3 z-50 space-y-2 text-xs">
-              <p class="font-bold">🎧 Sons de Foco</p>
-              <div class="grid grid-cols-1 gap-1.5">
-                <button type="button" onclick="setFocusSound('rain')" id="fs-rain" class="p-2 rounded-lg border text-left hover:bg-[var(--bg-hover)]">🌧️ Chuva Suave</button>
-                <button type="button" onclick="setFocusSound('brown')" id="fs-brown" class="p-2 rounded-lg border text-left hover:bg-[var(--bg-hover)]">🔥 Lareira / Brown Noise</button>
-                <button type="button" onclick="setFocusSound('ocean')" id="fs-ocean" class="p-2 rounded-lg border text-left hover:bg-[var(--bg-hover)]">🌊 Ondas do Mar</button>
-                <button type="button" onclick="setFocusSound('off')" class="p-2 rounded-lg border text-center text-[var(--text-secondary)] hover:bg-[var(--bg-hover)]">⏹ Parar</button>
-              </div>
-              <input id="focus-vol" type="range" min="0" max="1" step="0.05" value="0.25" oninput="setFocusVol(this.value)" class="w-full" />
-            </div>
-          </div>
           <button id="btn-install-pwa" onclick="installPWA()" class="hidden inline-flex items-center gap-1.5 text-[11px] font-semibold px-3 py-1.5 rounded-full border hover:bg-[var(--bg-hover)] text-[var(--text-primary)]" title="Instalar NEXUS AI como aplicativo">
             📲 Instalar App
           </button>
@@ -3521,8 +3506,6 @@
       { label: "⚙️ Abrir Configurações", act: () => navigate("settings") },
       { label: "🎄 Ativar Tema de Natal", act: () => { db.theme = "natal"; saveDB(); applyVisuals(); showToast("🎄 Tema de Natal ativado!"); } },
       { label: "🌙 Alternar Tema Escuro/Claro", act: () => { db.theme = db.theme === "dark" ? "light" : "dark"; saveDB(); applyVisuals(); } },
-      { label: "🎧 Ligar Som de Chuva (Foco)", act: () => setFocusSound("rain") },
-      { label: "⏹ Parar Sons de Foco", act: () => setFocusSound("off") },
       { label: "🎯 Personalizar Dashboard", act: () => openDashCustom() }
     ];
     window.openCmdPalette = () => {
