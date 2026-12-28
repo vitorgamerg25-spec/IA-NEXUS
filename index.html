@@ -600,28 +600,31 @@
         <button onclick="document.getElementById('legal-modal').classList.add('hidden')" class="p-1 rounded-lg hover:bg-[var(--bg-hover)]">✕</button>
       </div>
       <div id="legal-body" class="flex-1 overflow-y-auto p-5 text-xs space-y-3 text-[var(--text-secondary)] leading-relaxed">
-        <p class="text-[11px] text-[var(--accent)] font-semibold">Última atualização: Dezembro de 2026 • Conformidade LGPD (Lei nº 13.709/2018) e CDC (Lei nº 8.078/1990)</p>
+        <p class="text-[11px] text-[var(--accent)] font-semibold">Última atualização: Dezembro de 2026 • Conformidade LGPD (Lei nº 13.709/2018), CDC (Lei nº 8.078/1990) e Marco Civil da Internet (Lei nº 12.965/2014)</p>
 
-        <h4 class="text-sm font-bold text-[var(--text-primary)]">1. Proteção de Dados e Armazenamento Local (LGPD)</h4>
-        <p>O NEXUS AI adota o princípio de <strong>Privacidade desde a Concepção (Privacy by Design)</strong>. Todos os seus dados pessoais, perfil, foto de avatar, preferências de módulos, tarefas, notas, arquivos e registros financeiros ficam armazenados <strong>exclusivamente no seu dispositivo</strong>, isolados por conta de usuário. Nenhum dado pessoal é vendido, alugado ou cedido a terceiros.</p>
+        <h4 class="text-sm font-bold text-[var(--text-primary)]">1. Proteção de Dados, Armazenamento Local e Nuvem (LGPD)</h4>
+        <p>O NEXUS AI adota o princípio de <strong>Privacidade desde a Concepção (Privacy by Design)</strong>. Seus dados de perfil, avatar, preferências, módulos ativos, finanças, estudos, tarefas, arquivos, agentes IA e progresso de jogos ficam armazenados localmente no seu navegador (<code>localStorage</code>) e, quando conectado via autenticação em nuvem, sincronizados no banco de dados <strong>Supabase PostgreSQL</strong> protegido por <strong>Row Level Security (RLS)</strong> — onde cada usuário acessa exclusivamente os próprios dados. Nenhum dado pessoal é vendido ou cedido a terceiros.</p>
 
-        <h4 class="text-sm font-bold text-[var(--text-primary)]">2. Dados Financeiros e Contas Bancárias</h4>
-        <p>O módulo de Finanças permite cadastrar bancos, saldos e importar extratos em formato <strong>CSV</strong> apenas para sua organização pessoal. <strong>O NEXUS AI nunca solicita senhas bancárias, tokens de banco ou acesso direto à sua conta.</strong> Os extratos importados são processados localmente no seu navegador e não são enviados a servidores externos, exceto quando você aciona voluntariamente o Consultor Financeiro IA.</p>
+        <h4 class="text-sm font-bold text-[var(--text-primary)]">2. Política de Cookies e Armazenamento Local</h4>
+        <p>Utilizamos apenas <strong>cookies e armazenamento local estritamente necessários</strong> para o funcionamento da plataforma (manter sua sessão conectada, lembrar seu tema/cor de destaque, módulos ativos, barra de limite gratuito de IA, progresso do Pixel Farm e preferências de dashboard). <strong>Não utilizamos cookies de rastreamento publicitário</strong> nem vendemos perfis de navegação.</p>
 
-        <h4 class="text-sm font-bold text-[var(--text-primary)]">3. Segurança de Contas, Senhas e Recuperação</h4>
-        <p>Cada conta possui espaço de dados isolado. Sua senha nunca é salva em texto puro — ela é protegida por <strong>hash criptográfico SHA-256</strong>. Na criação da conta é gerado um código pessoal de recuperação (<code>REC-...</code>) sob sua responsabilidade. Todas as entradas de texto passam por sanitização contra ataques de injeção de script (XSS).</p>
+        <h4 class="text-sm font-bold text-[var(--text-primary)]">3. Dados Financeiros, Cartões e Contas Bancárias</h4>
+        <p>O módulo de Finanças permite cadastrar bancos, cartões de crédito, metas e importar extratos <strong>CSV</strong> apenas para organização pessoal. <strong>O NEXUS AI nunca solicita senhas bancárias, CVV de cartão ou acesso direto à sua conta bancária.</strong></p>
 
-        <h4 class="text-sm font-bold text-[var(--text-primary)]">4. Seus Direitos (Art. 18 da LGPD)</h4>
-        <p>A qualquer momento, na aba <strong>Configurações</strong>, você pode: (a) alterar os módulos ativos; (b) <strong>exportar uma cópia completa dos seus dados</strong> em JSON ou CSV (portabilidade); e (c) <strong>excluir permanentemente sua conta e todos os dados</strong> (direito ao esquecimento).</p>
+        <h4 class="text-sm font-bold text-[var(--text-primary)]">4. Segurança de Contas, Senhas e Recuperação</h4>
+        <p>Cada conta possui espaço isolado. Sua senha é protegida por <strong>hash criptográfico SHA-256</strong> e nunca é armazenada em texto puro. As chaves de API de IA ficam protegidas exclusivamente no servidor (Vercel Environment Variables) e jamais são expostas no navegador. Entradas de texto passam por sanitização contra ataques XSS.</p>
 
-        <h4 class="text-sm font-bold text-[var(--text-primary)]">5. Uso de Inteligência Artificial e Compartilhamento</h4>
-        <p>Ao utilizar o NEXUS AI, Tutor de Estudos, Tradutor ou Estúdio, apenas o conteúdo da solicitação atual é transmitido via conexão criptografada (HTTPS) ao provedor de IA para gerar a resposta. O recurso de compartilhar o site para ganhar bônus de uso (+50) não coleta dados de contatos nem rastreia terceiros. As respostas da IA têm caráter informativo e educacional.</p>
+        <h4 class="text-sm font-bold text-[var(--text-primary)]">5. Seus Direitos (Art. 18 da LGPD)</h4>
+        <p>A qualquer momento, na aba <strong>Configurações</strong>, você pode: (a) ativar ou ocultar módulos (quando ocultados, somem de toda a interface); (b) <strong>exportar uma cópia completa dos seus dados</strong> em JSON ou CSV (portabilidade); e (c) <strong>excluir permanentemente sua conta e todos os dados</strong> (direito ao esquecimento).</p>
 
-        <h4 class="text-sm font-bold text-[var(--text-primary)]">6. Geolocalização em Tempo Real</h4>
-        <p>A localização em tempo real é ativada somente mediante permissão expressa no navegador para exibir clima e região atual, sem armazenamento de histórico de deslocamento.</p>
+        <h4 class="text-sm font-bold text-[var(--text-primary)]">6. Inteligência Artificial, Geração de Imagens e Links Externos</h4>
+        <p>Ao usar o NEXUS AI, Estúdio de Imagens, Tutor de Estudos, Game Studio ou ULTRA Hub, apenas o conteúdo da solicitação atual é enviado via HTTPS ao provedor de IA para gerar a resposta/imagem. Na aba <strong>Oportunidades</strong>, os atalhos para empregos, carros e imóveis abrem portais externos de terceiros (LinkedIn, Indeed, Webmotors, OLX, Zap Imóveis etc.) com políticas próprias. As respostas da IA e análises de contratos têm caráter informativo e <strong>não substituem orientação jurídica, médica ou financeira profissional</strong>.</p>
 
-        <h4 class="text-sm font-bold text-[var(--text-primary)]">7. Plano Pago (NEXUS PRO), Pagamentos e CDC</h4>
-        <p>Recursos avançados (Estúdio de Criação, Consultor Financeiro IA, IA ilimitada e Temas Exclusivos) pertencem ao plano <strong>NEXUS PRO</strong>, liberado somente após confirmação de pagamento ou código oficial validado por hash criptográfico. Dados de cartão não são armazenados no NEXUS AI. Conforme o <strong>Art. 49 do CDC (Lei nº 8.078/1990)</strong>, garante-se o direito de arrependimento e reembolso integral em até 7 (sete) dias corridos após a contratação. Códigos de ativação são pessoais e intransferíveis.</p>
+        <h4 class="text-sm font-bold text-[var(--text-primary)]">7. Geolocalização em Tempo Real</h4>
+        <p>A localização é ativada somente mediante permissão expressa no navegador para exibir clima e região atual, sem armazenamento de histórico de deslocamento.</p>
+
+        <h4 class="text-sm font-bold text-[var(--text-primary)]">8. Planos Grátis, NEXUS PRO, NEXUS ULTRA e CDC</h4>
+        <p>O <strong>Plano Grátis</strong> oferece cota de 50 unidades de IA com <strong>renovação automática a cada 4 horas</strong>, podendo receber bônus por compartilhamento ou códigos promocionais (<code>BEMVINDO-...</code> / <code>SHARE-...</code>). Os planos <strong>NEXUS PRO</strong> e <strong>NEXUS ULTRA</strong> liberam recursos avançados (Estúdio completo, Consultor Financeiro IA, IA ilimitada, Temas Exclusivos e <strong>ULTRA Hub</strong> com 5 ferramentas profissionais) mediante pagamento confirmado ou código oficial validado por hash SHA-256. Conforme o <strong>Art. 49 do CDC (Lei nº 8.078/1990)</strong>, garante-se o direito de arrependimento e reembolso integral em até 7 (sete) dias corridos após contratação paga. Códigos de ativação são pessoais e intransferíveis.</p>
       </div>
     </div>
   </div>
