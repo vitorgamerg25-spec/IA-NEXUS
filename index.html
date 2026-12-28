@@ -617,30 +617,39 @@
         <button onclick="document.getElementById('pro-modal').classList.add('hidden')" class="p-1 rounded-lg hover:bg-[var(--bg-hover)]">✕</button>
       </div>
 
-      <ul class="text-xs space-y-1.5 text-[var(--text-secondary)] bg-[var(--bg-primary)]/50 p-3.5 rounded-xl border">
-        <li>✓ <strong>Estúdio de Criação IA</strong> completo (Textos, Slides, Posts, Código, Tabelas)</li>
-        <li>✓ <strong>Consultor Financeiro IA</strong> com análise dos seus dados reais</li>
-        <li>✓ <strong>NEXUS AI Ilimitado</strong> (sem limite de mensagens)</li>
-        <li>✓ <strong>Temas Liquid Glass Exclusivos</strong> (Aurora Boreal, Midnight Ocean, Sunset Neon)</li>
-      </ul>
-
-      <div class="grid grid-cols-2 gap-3">
-        <div class="p-3.5 rounded-xl border bg-[var(--bg-primary)]/40 text-center space-y-2">
-          <p class="text-xs font-semibold">Mensal</p>
-          <p class="text-xl font-bold">R$ 29,90<span class="text-[10px] font-normal text-[var(--text-secondary)]">/mês</span></p>
-          <button onclick="startCheckout('Mensal - R$ 29,90')" class="btn-primary w-full py-2 rounded-xl text-xs font-semibold">Pagar Agora</button>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div class="p-3.5 rounded-xl border bg-[var(--bg-primary)]/40 space-y-2">
+          <div class="flex items-center justify-between">
+            <p class="text-xs font-bold">👑 NEXUS PRO</p>
+            <span class="text-sm font-bold">R$ 29,90<span class="text-[10px] font-normal text-[var(--text-secondary)]">/mês</span></span>
+          </div>
+          <ul class="text-[11px] space-y-1 text-[var(--text-secondary)]">
+            <li>✓ Estúdio de Criação IA completo</li>
+            <li>✓ Consultor Financeiro IA</li>
+            <li>✓ NEXUS AI Ilimitado</li>
+            <li>✓ Temas Liquid Glass exclusivos</li>
+          </ul>
+          <button onclick="startCheckout('NEXUS PRO - R$ 29,90/mês')" class="btn-primary w-full py-2 rounded-xl text-xs font-semibold">Assinar PRO</button>
         </div>
-        <div class="p-3.5 rounded-xl border border-[var(--accent)] bg-[var(--accent-soft)]/30 text-center space-y-2">
-          <p class="text-xs font-semibold text-[var(--accent)]">Anual (Economize 30%)</p>
-          <p class="text-xl font-bold">R$ 249,00<span class="text-[10px] font-normal text-[var(--text-secondary)]">/ano</span></p>
-          <button onclick="startCheckout('Anual - R$ 249,00')" class="btn-primary w-full py-2 rounded-xl text-xs font-semibold">Pagar Agora</button>
+        <div class="p-3.5 rounded-xl border border-fuchsia-400/50 bg-gradient-to-br from-fuchsia-500/15 to-indigo-500/15 space-y-2">
+          <div class="flex items-center justify-between">
+            <p class="text-xs font-bold text-fuchsia-300">💎 NEXUS ULTRA</p>
+            <span class="text-sm font-bold">R$ 59,90<span class="text-[10px] font-normal text-[var(--text-secondary)]">/mês</span></span>
+          </div>
+          <ul class="text-[11px] space-y-1 text-[var(--text-secondary)]">
+            <li>✓ <strong>Tudo do NEXUS PRO incluso</strong></li>
+            <li>✓ Selo exclusivo <strong>💎 ULTRA</strong> no perfil</li>
+            <li>✓ Gerador de Imagens + Jogos IA ilimitados</li>
+            <li>✓ Backup JSON prioritário e temas sazonais</li>
+          </ul>
+          <button onclick="startCheckout('NEXUS ULTRA - R$ 59,90/mês')" class="w-full py-2 rounded-xl text-xs font-semibold text-white bg-gradient-to-r from-fuchsia-500 to-indigo-500 hover:brightness-110 transition">Assinar ULTRA</button>
         </div>
       </div>
 
       <div class="pt-3 border-t space-y-2">
-        <p class="text-xs font-semibold">Já pagou ou recebeu um código de ativação?</p>
+        <p class="text-xs font-semibold">Já pagou ou recebeu um código PRO, ULTRA ou Promocional?</p>
         <form id="pro-code-form" class="flex gap-2">
-          <input id="pro-code-input" type="text" placeholder="Digite seu código (ex: NEXUS-PRO-...)" class="input-field flex-1 uppercase" required />
+          <input id="pro-code-input" type="text" placeholder="Ex: NEXUS-PRO-..., NEXUS-ULTRA-..., BEMVINDO-..." class="input-field flex-1 uppercase" required />
           <button type="submit" class="px-4 py-2 rounded-xl border hover:bg-[var(--bg-hover)] text-xs font-semibold">Ativar</button>
         </form>
         <p id="pro-code-msg" class="text-[11px]"></p>
@@ -743,6 +752,10 @@
       "4610aee2dfced6d71a23f02c2f3533e5889ac15be54364498c2cdabdb5136a4c",
       "8aa36fe6a9e97e39a987d0b8028e6704e1d8977fb55d97802ea6c0a62052234a"
     ];
+    const VALID_ULTRA_HASHES = [
+      "78a97eec73ed010da4a9921db3332f90bcea4642026315bc55e129801b05678e",
+      "210133f11788c07d0e8dc43b2a13a643370dff5caca0e25a4ccb1cc9de5db787"
+    ];
     window.openProModal = () => {
       document.getElementById("pro-code-msg").textContent = "";
       document.getElementById("pro-modal").classList.remove("hidden");
@@ -755,6 +768,20 @@
       const raw = document.getElementById("pro-code-input").value.trim().toUpperCase();
       const msg = document.getElementById("pro-code-msg");
       const h = await hashSHA256(raw);
+      if (VALID_ULTRA_HASHES.includes(h)) {
+        db.isPro = true;
+        db.isUltra = true;
+        db.ultraActivatedAt = new Date().toISOString();
+        saveDB();
+        applyVisuals();
+        msg.className = "text-[11px] text-fuchsia-300";
+        msg.textContent = "💎 Código validado! NEXUS ULTRA ativado com sucesso!";
+        setTimeout(() => {
+          document.getElementById("pro-modal").classList.add("hidden");
+          renderPage(currentPage);
+        }, 900);
+        return;
+      }
       if (VALID_PRO_HASHES.includes(h)) {
         db.isPro = true;
         db.proActivatedAt = new Date().toISOString();
@@ -943,7 +970,10 @@
       applyModulesVisibility();
       const proBtn = document.getElementById("btn-pro-badge");
       if (proBtn) {
-        if (db.isPro) {
+        if (db.isUltra) {
+          proBtn.textContent = "💎 NEXUS ULTRA";
+          proBtn.className = "inline-flex items-center gap-1.5 text-[11px] font-semibold px-3 py-1.5 rounded-full bg-fuchsia-500/20 text-fuchsia-200 border border-fuchsia-400/40";
+        } else if (db.isPro) {
           proBtn.textContent = "👑 NEXUS PRO";
           proBtn.className = "inline-flex items-center gap-1.5 text-[11px] font-semibold px-3 py-1.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/30";
         } else {
