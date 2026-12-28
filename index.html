@@ -484,6 +484,9 @@
         <button data-page="games" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-left text-[var(--text-secondary)]">
           <i data-lucide="gamepad-2" class="w-4 h-4 shrink-0"></i> <span class="sidebar-label">Jogos</span>
         </button>
+        <button data-page="ultra" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-left text-fuchsia-300">
+          <i data-lucide="gem" class="w-4 h-4 shrink-0"></i> <span class="sidebar-label">ULTRA Hub</span>
+        </button>
         <button data-page="info" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-left text-[var(--text-secondary)]">
           <i data-lucide="globe" class="w-4 h-4 shrink-0"></i> <span class="sidebar-label">Informações</span>
         </button>
@@ -556,13 +559,13 @@
       <button onclick="navigate('dashboard')" class="flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-[10px] font-medium text-[var(--text-secondary)] hover:text-[var(--accent)]">
         <i data-lucide="layout-dashboard" class="w-5 h-5"></i><span>Início</span>
       </button>
-      <button onclick="navigate('ai')" class="flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-[10px] font-medium text-[var(--accent)]">
+      <button data-mod="ai" onclick="navigate('ai')" class="flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-[10px] font-medium text-[var(--accent)]">
         <i data-lucide="sparkles" class="w-5 h-5"></i><span>NEXUS AI</span>
       </button>
-      <button onclick="navigate('finances')" class="flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-[10px] font-medium text-[var(--text-secondary)] hover:text-[var(--accent)]">
+      <button data-mod="finances" onclick="navigate('finances')" class="flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-[10px] font-medium text-[var(--text-secondary)] hover:text-[var(--accent)]">
         <i data-lucide="wallet" class="w-5 h-5"></i><span>Finanças</span>
       </button>
-      <button onclick="navigate('studies')" class="flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-[10px] font-medium text-[var(--text-secondary)] hover:text-[var(--accent)]">
+      <button data-mod="studies" onclick="navigate('studies')" class="flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-[10px] font-medium text-[var(--text-secondary)] hover:text-[var(--accent)]">
         <i data-lucide="graduation-cap" class="w-5 h-5"></i><span>Estudos</span>
       </button>
       <button onclick="toggleSidebar()" class="flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-[10px] font-medium text-[var(--text-secondary)] hover:text-[var(--accent)]">
@@ -916,6 +919,8 @@
       { id: "productivity", label: "Produtividade", desc: "Kanban, notas, hábitos, metas e Pomodoro" },
       { id: "files", label: "Arquivos", desc: "Pastas, uploads e análise com IA" },
       { id: "studio", label: "Estúdio", desc: "Criação de textos, slides e código" },
+      { id: "games", label: "Jogos", desc: "Pixel Farm, Snake Neon e criador de jogos IA" },
+      { id: "ultra", label: "ULTRA Hub", desc: "5 ferramentas exclusivas do plano NEXUS ULTRA" },
       { id: "info", label: "Informações", desc: "Clima GPS, cotações, tradutor e notícias" }
     ];
 
@@ -924,6 +929,10 @@
       document.querySelectorAll("#nav-list .nav-item").forEach(btn => {
         const p = btn.dataset.page;
         if (p === "dashboard" || p === "settings") return;
+        btn.classList.toggle("hidden", mods[p] === false);
+      });
+      document.querySelectorAll("#mobile-bottom-nav button[data-mod]").forEach(btn => {
+        const p = btn.dataset.mod;
         btn.classList.toggle("hidden", mods[p] === false);
       });
     }
@@ -958,10 +967,12 @@
 
     window.toggleModule = (id) => {
       if (!db.enabledModules) db.enabledModules = structuredClone(defaultDB.enabledModules);
-      db.enabledModules[id] = !db.enabledModules[id];
+      const isCurrentlyOn = db.enabledModules[id] !== false;
+      db.enabledModules[id] = !isCurrentlyOn;
       saveDB();
       applyModulesVisibility();
-      renderPage("settings");
+      if (isCurrentlyOn && currentPage === id) navigate("dashboard");
+      else renderPage("settings");
     };
 
     function applyVisuals() {
@@ -1107,6 +1118,7 @@
       else if (page === "files") renderFiles(main);
       else if (page === "studio") renderStudio(main);
       else if (page === "games") renderGames(main);
+      else if (page === "ultra") renderUltra(main);
       else if (page === "info") renderInfo(main);
       else if (page === "settings") renderSettings(main);
       lucide.createIcons();
@@ -2513,6 +2525,195 @@
       const a = document.createElement("a");
       a.href = URL.createObjectURL(new Blob([g.html], { type: "text/html" }));
       a.download = "nexus-jogo.html"; a.click();
+    };
+
+    // ====== 7.8 NEXUS ULTRA HUB (5 FERRAMENTAS EXCLUSIVAS) ======
+    let ultraTab = "contract";
+    function renderUltra(main) {
+      if (!db.isUltra) {
+        main.innerHTML = `
+          <div class="card p-10 max-w-2xl mx-auto text-center space-y-5 border-fuchsia-400/30">
+            <p class="text-5xl">💎</p>
+            <h1 class="text-2xl font-bold bg-gradient-to-r from-fuchsia-300 to-indigo-300 bg-clip-text text-transparent">NEXUS ULTRA Hub</h1>
+            <p class="text-sm text-[var(--text-secondary)]">5 ferramentas profissionais exclusivas para assinantes <strong>NEXUS ULTRA</strong>:</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-left text-xs">
+              <div class="p-3 rounded-xl border bg-[var(--bg-primary)]/40"><strong>📜 Analisador de Contratos IA</strong><br><span class="text-[var(--text-secondary)]">Detecta riscos, cláusulas abusivas e sugere ajustes</span></div>
+              <div class="p-3 rounded-xl border bg-[var(--bg-primary)]/40"><strong>🧠 Construtor de Agentes IA</strong><br><span class="text-[var(--text-secondary)]">Crie assistentes especializados com memória própria</span></div>
+              <div class="p-3 rounded-xl border bg-[var(--bg-primary)]/40"><strong>📊 Planejador de Negócios & Pitch</strong><br><span class="text-[var(--text-secondary)]">Gera Plano, SWOT, MVP e monetização</span></div>
+              <div class="p-3 rounded-xl border bg-[var(--bg-primary)]/40"><strong>🎬 Roteirista Viral (Reels/YT)</strong><br><span class="text-[var(--text-secondary)]">Roteiro com gancho, cenas, legendas e hashtags</span></div>
+              <div class="p-3 rounded-xl border bg-[var(--bg-primary)]/40 sm:col-span-2"><strong>⚡ Central de Workflows IA</strong><br><span class="text-[var(--text-secondary)]">Salve e execute cadeias de prompts com 1 clique</span></div>
+            </div>
+            <button onclick="openProModal()" class="px-7 py-3 rounded-xl text-sm font-semibold text-white bg-gradient-to-r from-fuchsia-500 to-indigo-500 hover:brightness-110 transition">💎 Ativar NEXUS ULTRA</button>
+          </div>`;
+        return;
+      }
+
+      db.ultraAgents = db.ultraAgents || [];
+      db.ultraWorkflows = db.ultraWorkflows || [];
+      main.innerHTML = `
+        <div class="flex flex-wrap justify-between items-center gap-3">
+          <div>
+            <h1 class="text-2xl font-bold flex items-center gap-2">💎 NEXUS ULTRA Hub <span class="text-[10px] px-2 py-0.5 rounded-full bg-fuchsia-500/20 text-fuchsia-300 border border-fuchsia-400/30">EXCLUSIVO</span></h1>
+            <p class="text-xs text-[var(--text-secondary)]">Suas 5 ferramentas avançadas de Inteligência Artificial.</p>
+          </div>
+          <div class="flex flex-wrap gap-1 bg-[var(--bg-secondary)] p-1 rounded-xl border text-xs">
+            ${[["contract","📜 Contratos"],["agents","🧠 Agentes"],["business","📊 Negócios"],["video","🎬 Roteiros"],["workflows","⚡ Workflows"]].map(([id, l]) => `
+              <button onclick="ultraTab='${id}';renderPage('ultra')" class="tab-btn px-3 py-1.5 rounded-lg ${ultraTab===id?'active':'text-[var(--text-secondary)]'}">${l}</button>
+            `).join("")}
+          </div>
+        </div>
+        <div id="ultra-body"></div>
+      `;
+      const ub = document.getElementById("ultra-body");
+
+      if (ultraTab === "contract") {
+        ub.innerHTML = `
+          <div class="card p-5 space-y-4">
+            <h3 class="font-bold text-sm">📜 Analisador & Revisor de Contratos IA</h3>
+            <p class="text-xs text-[var(--text-secondary)]">Cole o texto de qualquer contrato, termo ou proposta comercial. A IA resume, identifica cláusulas abusivas/riscos e sugere alterações.</p>
+            <textarea id="uc-text" rows="6" placeholder="Cole o texto do contrato aqui..." class="input-field w-full text-xs"></textarea>
+            <button id="uc-go" class="btn-primary px-6 py-2.5 rounded-xl text-xs font-semibold">🔍 Analisar Contrato com IA</button>
+            <div id="uc-out" class="hidden p-4 rounded-xl bg-[var(--bg-primary)] border text-xs prose-nexus max-h-96 overflow-y-auto"></div>
+          </div>`;
+        document.getElementById("uc-go").onclick = async () => {
+          const txt = document.getElementById("uc-text").value.trim();
+          if (!txt) return showToast("Cole o texto do contrato primeiro.");
+          const out = document.getElementById("uc-out");
+          out.classList.remove("hidden"); out.innerHTML = "Analisando cláusulas...";
+          try {
+            const res = await callGemini({ system: "Você é um assistente jurídico educativo em português brasileiro. Deixe claro que não substitui um advogado.", prompt: `Analise este contrato/documento. Estruture em: 1) Resumo Executivo, 2) Riscos e Cláusulas de Atenção, 3) O que está faltando, 4) Sugestões de Melhoria.\n\nTexto:\n${txt}` });
+            out.innerHTML = marked.parse(res);
+          } catch (err) { out.textContent = err.message; }
+        };
+      } else if (ultraTab === "agents") {
+        ub.innerHTML = `
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+            <form id="ua-form" class="card p-5 space-y-3 h-fit">
+              <h3 class="font-bold text-sm">➕ Criar Agente Personalizado</h3>
+              <input id="ua-name" placeholder="Nome (ex: Coach de Treino)" class="input-field w-full" required />
+              <input id="ua-emoji" placeholder="Emoji (ex: 💪)" value="🤖" class="input-field w-full" />
+              <textarea id="ua-sys" rows="4" placeholder="Personalidade e regras do agente (ex: Você é um nutricionista e personal trainer focado em treinos rápidos em casa...)" class="input-field w-full text-xs" required></textarea>
+              <button class="btn-primary w-full py-2 rounded-xl text-xs font-semibold">Salvar Agente</button>
+            </form>
+            <div class="lg:col-span-2 space-y-3">
+              ${db.ultraAgents.map((a, i) => `
+                <div class="card p-4 space-y-3">
+                  <div class="flex justify-between items-start gap-2">
+                    <div>
+                      <p class="font-bold text-sm">${esc(a.emoji)} ${esc(a.name)}</p>
+                      <p class="text-[11px] text-[var(--text-secondary)] line-clamp-2">${esc(a.system)}</p>
+                    </div>
+                    <button onclick="db.ultraAgents.splice(${i},1);saveDB();renderPage('ultra')" class="text-red-400 text-xs">✕</button>
+                  </div>
+                  <div class="flex gap-2">
+                    <input id="ua-q-${i}" placeholder="Pergunte algo para ${esc(a.name)}..." class="input-field flex-1 text-xs" />
+                    <button onclick="askUltraAgent(${i})" class="btn-primary px-4 py-1.5 rounded-xl text-xs font-semibold">Enviar</button>
+                  </div>
+                  <div id="ua-a-${i}" class="hidden p-3 rounded-xl bg-[var(--bg-primary)] border text-xs prose-nexus max-h-60 overflow-y-auto"></div>
+                </div>
+              `).join("") || '<div class="card p-8 text-center text-xs text-[var(--text-secondary)]">Nenhum agente criado ainda. Crie seu primeiro assistente especializado ao lado!</div>'}
+            </div>
+          </div>`;
+        document.getElementById("ua-form").onsubmit = (e) => {
+          e.preventDefault();
+          db.ultraAgents.unshift({ name: document.getElementById("ua-name").value.trim(), emoji: document.getElementById("ua-emoji").value.trim() || "🤖", system: document.getElementById("ua-sys").value.trim() });
+          saveDB(); showToast("🧠 Agente criado!"); renderPage("ultra");
+        };
+      } else if (ultraTab === "business") {
+        ub.innerHTML = `
+          <div class="card p-5 space-y-4">
+            <h3 class="font-bold text-sm">📊 Planejador de Negócios & Pitch Deck IA</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <input id="ub-idea" placeholder="Ideia de negócio (ex: App de delivery saudável)" class="input-field sm:col-span-2" />
+              <input id="ub-budget" placeholder="Orçamento inicial (ex: R$ 2.000)" class="input-field" />
+            </div>
+            <input id="ub-aud" placeholder="Público-alvo (ex: Jovens que trabalham home office)" class="input-field w-full" />
+            <button id="ub-go" class="btn-primary px-6 py-2.5 rounded-xl text-xs font-semibold">🚀 Gerar Plano Completo</button>
+            <div id="ub-out" class="hidden p-4 rounded-xl bg-[var(--bg-primary)] border text-xs prose-nexus max-h-96 overflow-y-auto"></div>
+          </div>`;
+        document.getElementById("ub-go").onclick = async () => {
+          const idea = document.getElementById("ub-idea").value.trim();
+          if (!idea) return showToast("Descreva sua ideia de negócio.");
+          const out = document.getElementById("ub-out");
+          out.classList.remove("hidden"); out.innerHTML = "Criando plano estratégico...";
+          try {
+            const res = await callGemini({ prompt: `Crie um Plano de Negócios e Pitch Deck completo em Markdown (pt-BR) para: "${idea}". Público-alvo: ${document.getElementById("ub-aud").value || "geral"}. Orçamento: ${document.getElementById("ub-budget").value || "enxuto"}. Inclua: Proposta de Valor, Análise SWOT, Roadmap de 30/60/90 dias, Estratégia de Marketing e Monetização.` });
+            out.innerHTML = marked.parse(res);
+          } catch (err) { out.textContent = err.message; }
+        };
+      } else if (ultraTab === "video") {
+        ub.innerHTML = `
+          <div class="card p-5 space-y-4">
+            <h3 class="font-bold text-sm">🎬 Roteirista Viral (Reels, TikTok & YouTube) IA</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <input id="uv-topic" placeholder="Tema do vídeo" class="input-field sm:col-span-2" />
+              <select id="uv-plat" class="input-field text-xs"><option>TikTok / Reels (60s)</option><option>YouTube Shorts (45s)</option><option>YouTube Longo (8-10 min)</option></select>
+            </div>
+            <button id="uv-go" class="btn-primary px-6 py-2.5 rounded-xl text-xs font-semibold">🎬 Gerar Roteiro Completo</button>
+            <div id="uv-out" class="hidden p-4 rounded-xl bg-[var(--bg-primary)] border text-xs prose-nexus max-h-96 overflow-y-auto"></div>
+          </div>`;
+        document.getElementById("uv-go").onclick = async () => {
+          const topic = document.getElementById("uv-topic").value.trim();
+          if (!topic) return showToast("Digite o tema do vídeo.");
+          const out = document.getElementById("uv-out");
+          out.classList.remove("hidden"); out.innerHTML = "Escrevendo roteiro...";
+          try {
+            const res = await callGemini({ prompt: `Crie um roteiro viral completo em Markdown (pt-BR) para ${document.getElementById("uv-plat").value} sobre: "${topic}". Inclua: 3 opções de gancho inicial (primeiros 3s), roteiro cena a cena com falas e indicações visuais, legenda pronta, hashtags e ideia de thumbnail/capa.` });
+            out.innerHTML = marked.parse(res);
+          } catch (err) { out.textContent = err.message; }
+        };
+      } else {
+        ub.innerHTML = `
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+            <form id="uw-form" class="card p-5 space-y-3 h-fit">
+              <h3 class="font-bold text-sm">➕ Novo Workflow Salvo</h3>
+              <input id="uw-name" placeholder="Nome (ex: Resumo + Post)" class="input-field w-full" required />
+              <textarea id="uw-prompt" rows="4" placeholder="Instrução reutilizável (use {{texto}} onde entrar o conteúdo). Ex: Resuma em 3 tópicos e depois crie um post para Instagram sobre: {{texto}}" class="input-field w-full text-xs" required></textarea>
+              <button class="btn-primary w-full py-2 rounded-xl text-xs font-semibold">Salvar Workflow</button>
+            </form>
+            <div class="lg:col-span-2 space-y-3">
+              ${db.ultraWorkflows.map((w, i) => `
+                <div class="card p-4 space-y-3">
+                  <div class="flex justify-between items-start gap-2">
+                    <div>
+                      <p class="font-bold text-sm">⚡ ${esc(w.name)}</p>
+                      <p class="text-[11px] text-[var(--text-secondary)]">${esc(w.prompt)}</p>
+                    </div>
+                    <button onclick="db.ultraWorkflows.splice(${i},1);saveDB();renderPage('ultra')" class="text-red-400 text-xs">✕</button>
+                  </div>
+                  <div class="flex gap-2">
+                    <input id="uw-in-${i}" placeholder="Texto de entrada..." class="input-field flex-1 text-xs" />
+                    <button onclick="runUltraWorkflow(${i})" class="btn-primary px-4 py-1.5 rounded-xl text-xs font-semibold">Executar</button>
+                  </div>
+                  <div id="uw-out-${i}" class="hidden p-3 rounded-xl bg-[var(--bg-primary)] border text-xs prose-nexus max-h-60 overflow-y-auto"></div>
+                </div>
+              `).join("") || '<div class="card p-8 text-center text-xs text-[var(--text-secondary)]">Nenhum workflow salvo ainda. Crie um modelo de automação ao lado!</div>'}
+            </div>
+          </div>`;
+        document.getElementById("uw-form").onsubmit = (e) => {
+          e.preventDefault();
+          db.ultraWorkflows.unshift({ name: document.getElementById("uw-name").value.trim(), prompt: document.getElementById("uw-prompt").value.trim() });
+          saveDB(); showToast("⚡ Workflow salvo!"); renderPage("ultra");
+        };
+      }
+    }
+    window.askUltraAgent = async (i) => {
+      const a = db.ultraAgents?.[i]; if (!a) return;
+      const q = document.getElementById(`ua-q-${i}`).value.trim(); if (!q) return;
+      const out = document.getElementById(`ua-a-${i}`);
+      out.classList.remove("hidden"); out.innerHTML = "Pensando...";
+      try { out.innerHTML = marked.parse(await callGemini({ system: a.system, prompt: q })); }
+      catch (err) { out.textContent = err.message; }
+    };
+    window.runUltraWorkflow = async (i) => {
+      const w = db.ultraWorkflows?.[i]; if (!w) return;
+      const val = document.getElementById(`uw-in-${i}`).value.trim();
+      const out = document.getElementById(`uw-out-${i}`);
+      out.classList.remove("hidden"); out.innerHTML = "Executando workflow...";
+      try {
+        const finalPrompt = w.prompt.includes("{{texto}}") ? w.prompt.replaceAll("{{texto}}", val) : `${w.prompt}\n\n${val}`;
+        out.innerHTML = marked.parse(await callGemini({ prompt: finalPrompt }));
+      } catch (err) { out.textContent = err.message; }
     };
 
     // ====== 8. INFORMAÇÕES ======
