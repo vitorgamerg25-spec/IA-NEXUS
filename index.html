@@ -496,6 +496,17 @@
         </button>
       </nav>
 
+      <div class="px-3 pt-2 pb-1 sidebar-label">
+        <div class="px-2.5 py-1.5 rounded-xl bg-[var(--bg-primary)]/50 border text-[10px] space-y-1">
+          <div class="flex justify-between font-bold">
+            <span id="xp-level-label" class="text-[var(--accent)]">🏆 Nível 1</span>
+            <span id="xp-points-label" class="text-[var(--text-secondary)]">0 XP</span>
+          </div>
+          <div class="h-1.5 rounded-full bg-white/10 overflow-hidden">
+            <div id="xp-bar-fill" class="h-full rounded-full bg-[var(--accent)] transition-all duration-300" style="width:0%"></div>
+          </div>
+        </div>
+      </div>
       <div class="p-3 border-t flex items-center justify-between gap-2">
         <div class="flex items-center gap-2 min-w-0 cursor-pointer" onclick="navigate('settings')">
           <div class="relative shrink-0">
@@ -527,6 +538,24 @@
         </div>
 
         <div class="flex items-center gap-2">
+          <button type="button" onclick="openCmdPalette()" class="hidden md:inline-flex items-center gap-1.5 text-[11px] px-2.5 py-1 rounded-full border hover:bg-[var(--bg-hover)] text-[var(--text-secondary)]" title="Paleta de Comandos (Ctrl+K)">
+            ⌨️ Ctrl+K
+          </button>
+          <div class="relative">
+            <button type="button" onclick="toggleFocusAudio()" id="btn-focus-audio" class="inline-flex items-center gap-1 text-[11px] px-2.5 py-1 rounded-full border hover:bg-[var(--bg-hover)] text-[var(--text-secondary)]" title="Modo Foco / Sons Relaxantes">
+              🎧 <span class="hidden sm:inline">Foco</span>
+            </button>
+            <div id="focus-audio-panel" class="hidden absolute right-0 mt-2 w-60 card shadow-2xl p-3 z-50 space-y-2 text-xs">
+              <p class="font-bold">🎧 Sons de Foco</p>
+              <div class="grid grid-cols-1 gap-1.5">
+                <button type="button" onclick="setFocusSound('rain')" id="fs-rain" class="p-2 rounded-lg border text-left hover:bg-[var(--bg-hover)]">🌧️ Chuva Suave</button>
+                <button type="button" onclick="setFocusSound('brown')" id="fs-brown" class="p-2 rounded-lg border text-left hover:bg-[var(--bg-hover)]">🔥 Lareira / Brown Noise</button>
+                <button type="button" onclick="setFocusSound('ocean')" id="fs-ocean" class="p-2 rounded-lg border text-left hover:bg-[var(--bg-hover)]">🌊 Ondas do Mar</button>
+                <button type="button" onclick="setFocusSound('off')" class="p-2 rounded-lg border text-center text-[var(--text-secondary)] hover:bg-[var(--bg-hover)]">⏹ Parar</button>
+              </div>
+              <input id="focus-vol" type="range" min="0" max="1" step="0.05" value="0.25" oninput="setFocusVol(this.value)" class="w-full" />
+            </div>
+          </div>
           <button id="btn-install-pwa" onclick="installPWA()" class="hidden inline-flex items-center gap-1.5 text-[11px] font-semibold px-3 py-1.5 rounded-full border hover:bg-[var(--bg-hover)] text-[var(--text-primary)]" title="Instalar NEXUS AI como aplicativo">
             📲 Instalar App
           </button>
@@ -688,6 +717,19 @@
     </div>
   </div>
 
+  <!-- COMMAND PALETTE MODAL (Ctrl+K) -->
+  <div id="cmd-modal" class="hidden fixed inset-0 z-[60] bg-black/70 backdrop-blur-sm flex items-start justify-center pt-[12vh] p-4" onclick="if(event.target===this)this.classList.add('hidden')">
+    <div class="card w-full max-w-lg overflow-hidden shadow-2xl">
+      <div class="p-3 border-b flex items-center gap-2">
+        <span class="text-sm">⌨️</span>
+        <input id="cmd-input" type="text" placeholder="Digite um comando ou módulo (ex: finanças, tema, qr, ultra)..." class="flex-1 bg-transparent outline-none text-sm" oninput="renderCmdList(this.value)" />
+        <button onclick="document.getElementById('cmd-modal').classList.add('hidden')" class="text-xs text-[var(--text-secondary)] px-2">ESC</button>
+      </div>
+      <div id="cmd-list" class="p-2 max-h-80 overflow-y-auto space-y-1 text-xs"></div>
+    </div>
+  </div>
+
+  <!-- TOAST / BOTTOM -->
   <script>
     // ====== MULTI-ACCOUNT DATABASE (localStorage) ======
     const ACCOUNTS_KEY = "nexus_ai_accounts_v3";
@@ -3263,10 +3305,199 @@
       if (currentPage === "settings") renderPage("settings");
     };
 
+    // ====== 2. PALETA DE COMANDOS (Ctrl+K), 3. DASHBOARD PERSONALIZÁVEL, 4. MODO FOCO, 5. FERRAMENTAS EXTRAS, 6. XP/CONQUISTAS ======
+    const CMD_ITEMS = [
+      { label: "🏠 Ir para Dashboard", act: () => navigate("dashboard") },
+      { label: "✨ Abrir NEXUS AI", act: () => navigate("ai") },
+      { label: "💰 Abrir Finanças", act: () => navigate("finances") },
+      { label: "🎓 Abrir Estudos", act: () => navigate("studies") },
+      { label: "✅ Abrir Produtividade", act: () => navigate("productivity") },
+      { label: "📁 Abrir Arquivos", act: () => navigate("files") },
+      { label: "🎨 Abrir Estúdio de Criação", act: () => navigate("studio") },
+      { label: "🎮 Abrir Jogos (Pixel Farm)", act: () => navigate("games") },
+      { label: "💎 Abrir ULTRA Hub", act: () => navigate("ultra") },
+      { label: "🌍 Abrir Informações & Extras", act: () => navigate("info") },
+      { label: "⚙️ Abrir Configurações", act: () => navigate("settings") },
+      { label: "🎄 Ativar Tema de Natal", act: () => { db.theme = "natal"; saveDB(); applyVisuals(); showToast("🎄 Tema de Natal ativado!"); } },
+      { label: "🌙 Alternar Tema Escuro/Claro", act: () => { db.theme = db.theme === "dark" ? "light" : "dark"; saveDB(); applyVisuals(); } },
+      { label: "🎧 Ligar Som de Chuva (Foco)", act: () => setFocusSound("rain") },
+      { label: "⏹ Parar Sons de Foco", act: () => setFocusSound("off") },
+      { label: "🎯 Personalizar Dashboard", act: () => openDashCustom() }
+    ];
+    window.openCmdPalette = () => {
+      const m = document.getElementById("cmd-modal");
+      m.classList.remove("hidden");
+      const inp = document.getElementById("cmd-input");
+      inp.value = "";
+      renderCmdList("");
+      setTimeout(() => inp.focus(), 40);
+    };
+    window.renderCmdList = (q = "") => {
+      const box = document.getElementById("cmd-list");
+      const term = q.trim().toLowerCase();
+      const hits = CMD_ITEMS.filter(it => !term || it.label.toLowerCase().includes(term));
+      box.innerHTML = hits.map((it, i) => `
+        <button onclick="runCmd(${CMD_ITEMS.indexOf(it)})" class="w-full text-left px-3 py-2 rounded-lg hover:bg-[var(--bg-hover)] flex items-center justify-between">
+          <span>${it.label}</span>
+        </button>`).join("") || '<p class="text-center text-[var(--text-secondary)] p-3">Nenhum comando encontrado.</p>';
+    };
+    window.runCmd = (idx) => {
+      document.getElementById("cmd-modal").classList.add("hidden");
+      CMD_ITEMS[idx]?.act();
+      addXP(2, "Atalho rápido");
+    };
+    document.addEventListener("keydown", (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); openCmdPalette(); }
+      if (e.key === "Escape") document.getElementById("cmd-modal")?.classList.add("hidden");
+    });
+
+    // 4. Modo Foco — Web Audio API (sem arquivos externos)
+    let focusCtx = null, focusNode = null, focusGain = null, currentFocusSound = "off";
+    window.toggleFocusAudio = () => document.getElementById("focus-audio-panel")?.classList.toggle("hidden");
+    window.setFocusVol = (v) => { if (focusGain) focusGain.gain.value = Number(v); };
+    window.setFocusSound = (type) => {
+      try {
+        if (focusNode) { focusNode.stop(); focusNode.disconnect(); focusNode = null; }
+        currentFocusSound = type;
+        ["rain", "brown", "ocean"].forEach(id => {
+          document.getElementById("fs-" + id)?.classList.toggle("bg-[var(--accent-soft)]", id === type);
+        });
+        if (type === "off") return showToast("⏹ Som de foco parado.");
+        if (!focusCtx) focusCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (focusCtx.state === "suspended") focusCtx.resume();
+        const bufSize = 2 * focusCtx.sampleRate;
+        const buf = focusCtx.createBuffer(1, bufSize, focusCtx.sampleRate);
+        const out = buf.getChannelData(0);
+        let lastOut = 0;
+        for (let i = 0; i < bufSize; i++) {
+          const white = Math.random() * 2 - 1;
+          if (type === "brown") {
+            out[i] = (lastOut + 0.02 * white) / 1.02; lastOut = out[i]; out[i] *= 3.2;
+          } else if (type === "ocean") {
+            const wave = 0.5 + 0.5 * Math.sin(i / (focusCtx.sampleRate * 3.5));
+            out[i] = ((lastOut + 0.03 * white) / 1.03) * (0.4 + wave * 1.4); lastOut = out[i] / 1.5;
+          } else {
+            out[i] = white * 0.45;
+          }
+        }
+        focusNode = focusCtx.createBufferSource();
+        focusNode.buffer = buf; focusNode.loop = true;
+        const filter = focusCtx.createBiquadFilter();
+        filter.type = "lowpass";
+        filter.frequency.value = type === "rain" ? 1800 : type === "ocean" ? 650 : 420;
+        focusGain = focusCtx.createGain();
+        focusGain.gain.value = Number(document.getElementById("focus-vol")?.value || 0.25);
+        focusNode.connect(filter); filter.connect(focusGain); focusGain.connect(focusCtx.destination);
+        focusNode.start();
+        showToast(type === "rain" ? "🌧️ Chuva suave ativada!" : type === "ocean" ? "🌊 Ondas do mar ativadas!" : "🔥 Lareira / Brown Noise ativado!");
+        addXP(5, "Modo Foco");
+      } catch (err) { showToast("Erro ao iniciar áudio: " + err.message); }
+    };
+
+    // 6. Sistema de XP & Conquistas
+    window.addXP = (amt = 5) => {
+      db.xp = (db.xp || 0) + amt;
+      const oldLvl = db.xpLevel || 1;
+      const newLvl = Math.floor(db.xp / 100) + 1;
+      db.xpLevel = newLvl;
+      if (newLvl > oldLvl && typeof showToast === "function") showToast(`🏆 Subiu para o Nível ${newLvl}!`);
+      saveDB();
+      updateXPUI();
+    };
+    function updateXPUI() {
+      const xp = db.xp || 0;
+      const lvl = Math.floor(xp / 100) + 1;
+      const pct = xp % 100;
+      const lEl = document.getElementById("xp-level-label");
+      const pEl = document.getElementById("xp-points-label");
+      const bEl = document.getElementById("xp-bar-fill");
+      if (lEl) lEl.textContent = `🏆 Nível ${lvl}`;
+      if (pEl) pEl.textContent = `${xp} XP`;
+      if (bEl) bEl.style.width = `${pct}%`;
+    }
+
+    // 3. Dashboard Personalizável
+    window.openDashCustom = () => {
+      db.dashHidden = db.dashHidden || {};
+      const opts = [
+        ["stats", "Resumo Rápido / Indicadores"],
+        ["tasks", "Próximas Tarefas"],
+        ["chats", "Conversas Recentes"],
+        ["shortcuts", "Atalhos de Ferramentas"]
+      ];
+      const body = document.getElementById("preview-body");
+      document.getElementById("preview-title").textContent = "🎯 Personalizar Dashboard";
+      body.innerHTML = `<div class="space-y-2 w-full">${opts.map(([k, lbl]) => `
+        <label class="flex items-center justify-between p-3 rounded-xl border bg-[var(--bg-primary)]/50 text-xs cursor-pointer">
+          <span>${lbl}</span>
+          <input type="checkbox" ${!db.dashHidden[k] ? "checked" : ""} onchange="db.dashHidden=db.dashHidden||{};db.dashHidden['${k}']=!this.checked;saveDB();if(currentPage==='dashboard')renderPage('dashboard')" />
+        </label>`).join("")}</div>`;
+      document.getElementById("preview-modal").classList.remove("hidden");
+    };
+
+    // 5. Ferramentas Extras na aba Informações (QR Code, Gerador de Senhas, Formatador)
+    const _origRenderInfo = renderInfo;
+    renderInfo = async function(main) {
+      await _origRenderInfo(main);
+      const wrap = document.createElement("div");
+      wrap.className = "grid grid-cols-1 lg:grid-cols-3 gap-5 mt-5";
+      wrap.innerHTML = `
+        <div class="card p-5 space-y-3">
+          <h3 class="font-semibold text-sm">📱 Gerador de QR Code</h3>
+          <input id="qr-in" placeholder="Cole um link, texto ou chave Pix..." class="input-field w-full text-xs" />
+          <button onclick="genQR()" class="btn-primary w-full py-2 rounded-xl text-xs font-semibold">Gerar QR Code</button>
+          <div id="qr-out" class="flex justify-center pt-1"></div>
+        </div>
+        <div class="card p-5 space-y-3">
+          <h3 class="font-semibold text-sm">🔐 Gerador de Senhas Fortes</h3>
+          <div class="flex items-center gap-2 text-xs">
+            <span>Tamanho:</span>
+            <input id="pw-len" type="range" min="8" max="32" value="16" oninput="document.getElementById('pw-len-v').textContent=this.value" class="flex-1" />
+            <strong id="pw-len-v">16</strong>
+          </div>
+          <button onclick="genStrongPass()" class="btn-primary w-full py-2 rounded-xl text-xs font-semibold">Gerar Senha Segura</button>
+          <input id="pw-out" readonly placeholder="Sua senha aparecerá aqui" class="input-field w-full font-mono text-xs text-center" onclick="this.select();navigator.clipboard?.writeText(this.value);showToast('Senha copiada!')" />
+        </div>
+        <div class="card p-5 space-y-3">
+          <h3 class="font-semibold text-sm">✍️ Formatador de Texto</h3>
+          <textarea id="fmt-in" rows="2" placeholder="Cole seu texto aqui..." class="input-field w-full text-xs"></textarea>
+          <div class="flex flex-wrap gap-1.5 text-[11px]">
+            <button onclick="fmtTxt('upper')" class="px-2.5 py-1 rounded-lg border hover:bg-[var(--bg-hover)]">MAIÚSCULO</button>
+            <button onclick="fmtTxt('lower')" class="px-2.5 py-1 rounded-lg border hover:bg-[var(--bg-hover)]">minúsculo</button>
+            <button onclick="fmtTxt('trim')" class="px-2.5 py-1 rounded-lg border hover:bg-[var(--bg-hover)]">Limpar espaços</button>
+            <button onclick="fmtTxt('count')" class="px-2.5 py-1 rounded-lg border hover:bg-[var(--bg-hover)]">Contar</button>
+          </div>
+        </div>`;
+      main.appendChild(wrap);
+    };
+    window.genQR = () => {
+      const val = document.getElementById("qr-in").value.trim();
+      if (!val) return showToast("Digite um link ou texto.");
+      const url = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(val)}`;
+      document.getElementById("qr-out").innerHTML = `<img src="${url}" alt="QR Code" class="rounded-xl border bg-white p-2 w-40 h-40" />`;
+      addXP(5);
+    };
+    window.genStrongPass = () => {
+      const len = Number(document.getElementById("pw-len").value) || 16;
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789!@#$%&*-_";
+      const arr = new Uint32Array(len);
+      crypto.getRandomValues(arr);
+      document.getElementById("pw-out").value = Array.from(arr, n => chars[n % chars.length]).join("");
+      addXP(3);
+    };
+    window.fmtTxt = (mode) => {
+      const el = document.getElementById("fmt-in");
+      if (mode === "upper") el.value = el.value.toUpperCase();
+      else if (mode === "lower") el.value = el.value.toLowerCase();
+      else if (mode === "trim") el.value = el.value.replace(/\s+/g, " ").trim();
+      else if (mode === "count") showToast(`Caracteres: ${el.value.length} • Palavras: ${el.value.trim() ? el.value.trim().split(/\s+/).length : 0}`);
+    };
+
     const _origApplyVisuals = applyVisuals;
     applyVisuals = function() {
       _origApplyVisuals();
       renderSeasonalFx();
+      updateXPUI();
     };
 
     let deferredPrompt = null;
