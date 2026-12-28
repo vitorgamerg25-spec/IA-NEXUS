@@ -392,181 +392,6 @@
       -webkit-backdrop-filter: blur(24px) saturate(180%);
       padding-bottom: env(safe-area-inset-bottom, 0px);
     }
-
-    /* ====== FULL-SCREEN ORGANIZED MOBILE AI LAYOUT (USES THEME COLORS) ====== */
-    .ai-mobile-topbar,
-    .ai-mobile-empty,
-    .ai-mobile-composer {
-      display: none;
-    }
-    @media (max-width: 767px) {
-      body.ai-mobile-full header {
-        display: none !important;
-      }
-      body.ai-mobile-full #main-content {
-        padding: 0 !important;
-        max-width: 100% !important;
-        margin: 0 !important;
-        gap: 0 !important;
-      }
-      body.ai-mobile-full .ai-shell {
-        height: calc(100dvh - 4.25rem - env(safe-area-inset-bottom, 0px)) !important;
-        gap: 0 !important;
-      }
-      body.ai-mobile-full #ai-dropzone {
-        background: transparent !important;
-        border: none !important;
-        border-radius: 0 !important;
-        box-shadow: none !important;
-      }
-      body.ai-mobile-full .ai-desktop-header,
-      body.ai-mobile-full .ai-desktop-empty,
-      body.ai-mobile-full .ai-desktop-form,
-      body.ai-mobile-full #ai-dropzone > .px-5.py-2 {
-        display: none !important;
-      }
-      body.ai-mobile-full .ai-mobile-topbar {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        padding: calc(env(safe-area-inset-top, 0px) + 0.75rem) 1rem 0.5rem;
-        flex-shrink: 0;
-      }
-      body.ai-mobile-full .ai-circle-btn {
-        width: 42px;
-        height: 42px;
-        border-radius: 9999px;
-        background: var(--bg-secondary);
-        color: var(--text-primary);
-        border: 1px solid var(--border-color);
-        backdrop-filter: blur(16px);
-        -webkit-backdrop-filter: blur(16px);
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        transition: transform 0.12s ease, background 0.15s ease;
-      }
-      body.ai-mobile-full .ai-circle-btn:active {
-        transform: scale(0.95);
-        background: var(--bg-hover);
-      }
-      body.ai-mobile-full .ai-mobile-empty {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        min-height: 100%;
-        padding: 1rem 0.5rem 2rem;
-        text-align: center;
-      }
-      body.ai-mobile-full .ai-suggestion-stack {
-        position: relative;
-        width: 100%;
-        margin-top: 1.5rem;
-        padding-bottom: 10px;
-      }
-      body.ai-mobile-full .ai-suggestion-stack::before {
-        content: "";
-        position: absolute;
-        left: 14px;
-        right: 14px;
-        bottom: 2px;
-        height: 22px;
-        border-radius: 0 0 20px 20px;
-        background: var(--bg-secondary);
-        border: 1px solid var(--border-color);
-        opacity: 0.5;
-        z-index: 0;
-      }
-      body.ai-mobile-full .ai-suggestion-card {
-        position: relative;
-        z-index: 1;
-        width: 100%;
-        display: flex;
-        align-items: center;
-        gap: 0.85rem;
-        padding: 1rem 1.1rem;
-        border-radius: 20px;
-        background: var(--bg-secondary);
-        border: 1px solid var(--border-color);
-        backdrop-filter: blur(18px);
-        -webkit-backdrop-filter: blur(18px);
-        text-align: left;
-        color: var(--text-primary);
-        transition: transform 0.12s ease, border-color 0.15s ease;
-      }
-      body.ai-mobile-full .ai-suggestion-card:active {
-        transform: scale(0.985);
-        border-color: var(--accent);
-      }
-      body.ai-mobile-full #ai-msgs {
-        padding: 0.5rem 1rem 0.75rem !important;
-      }
-      body.ai-mobile-full .ai-mobile-composer {
-        display: block;
-        padding: 0.25rem 0.85rem 0.35rem;
-        flex-shrink: 0;
-      }
-      body.ai-mobile-full .ai-pill-bar {
-        display: flex;
-        align-items: center;
-        gap: 0.45rem;
-        background: var(--bg-secondary);
-        border: 1px solid var(--border-color);
-        backdrop-filter: blur(20px);
-        -webkit-backdrop-filter: blur(20px);
-        border-radius: 9999px;
-        padding: 0.4rem 0.5rem;
-        transition: border-radius 0.2s ease, padding 0.2s ease;
-      }
-      body.ai-mobile-full .ai-pill-bar.expanded {
-        flex-direction: column;
-        align-items: stretch;
-        border-radius: 24px;
-        padding: 0.8rem 0.85rem 0.6rem;
-        gap: 0.6rem;
-      }
-      body.ai-mobile-full .ai-pill-input {
-        flex: 1;
-        background: transparent;
-        border: none;
-        outline: none;
-        color: var(--text-primary);
-        font-size: 0.95rem;
-        padding: 0.25rem;
-        min-width: 0;
-      }
-      body.ai-mobile-full .ai-pill-input::placeholder {
-        color: var(--text-secondary);
-      }
-      body.ai-mobile-full .ai-pill-controls {
-        display: none;
-        align-items: center;
-        justify-content: space-between;
-        gap: 0.5rem;
-      }
-      body.ai-mobile-full .ai-pill-bar.expanded .ai-pill-controls {
-        display: flex;
-      }
-      body.ai-mobile-full .ai-pill-bar.expanded .ai-inline-left,
-      body.ai-mobile-full .ai-pill-bar.expanded .ai-inline-right {
-        display: none;
-      }
-      body.ai-mobile-full .ai-icon-btn {
-        width: 36px;
-        height: 36px;
-        border-radius: 9999px;
-        color: var(--text-primary);
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        flex-shrink: 0;
-      }
-      body.ai-mobile-full .ai-icon-btn.send-ready {
-        background: var(--accent);
-        color: #ffffff;
-      }
-    }
   </style>
 </head>
 <body class="min-h-screen">
@@ -941,16 +766,74 @@
           document.getElementById("pro-modal").classList.add("hidden");
           renderPage(currentPage);
         }, 900);
-      } else {
-        msg.className = "text-[11px] text-rose-400";
-        msg.textContent = "✕ Código inválido. Adquira o plano PRO para receber um código válido.";
+        return;
       }
+      db.usedPromoCodes = db.usedPromoCodes || [];
+      db.validPromoCodes = db.validPromoCodes || [];
+      if (db.validPromoCodes.includes(raw)) {
+        if (db.usedPromoCodes.includes(raw)) {
+          msg.className = "text-[11px] text-amber-400";
+          msg.textContent = "⚠️ Este código promocional já foi usado nesta conta.";
+          return;
+        }
+        db.usedPromoCodes.push(raw);
+        db.bonusAiLimit = (db.bonusAiLimit || 0) + 50;
+        db.notifications.unshift({ id: uid(), title: "Código Promocional Ativado!", msg: `O código ${raw} adicionou +50 de limite extra na IA.`, read: false });
+        saveDB();
+        applyVisuals();
+        msg.className = "text-[11px] text-emerald-400";
+        msg.textContent = `✓ Código ${raw} ativado! +50 de limite extra adicionado.`;
+        setTimeout(() => {
+          document.getElementById("pro-modal").classList.add("hidden");
+          renderPage(currentPage);
+        }, 900);
+        return;
+      }
+      msg.className = "text-[11px] text-rose-400";
+      msg.textContent = "✕ Código inválido. Adquira o plano PRO ou use um código promocional válido.";
     };
 
     const BASE_FREE_LIMIT = 50;
-    function getEffectiveLimit() { return BASE_FREE_LIMIT + (db.bonusAiLimit || 0); }
+    const QUOTA_RESET_MS = 4 * 60 * 60 * 1000;
+    function checkQuotaReset() {
+      if (db.isPro) return;
+      const now = Date.now();
+      if (!db.freeAiResetAt) {
+        db.freeAiResetAt = now + QUOTA_RESET_MS;
+        saveDB();
+      } else if (now >= db.freeAiResetAt) {
+        db.freeAiCount = 0;
+        db.freeAiResetAt = now + QUOTA_RESET_MS;
+        saveDB();
+      }
+    }
+    function formatResetTime() {
+      if (!db.freeAiResetAt) return "4h";
+      const diff = Math.max(0, db.freeAiResetAt - Date.now());
+      const hrs = Math.floor(diff / 3600000);
+      const mins = Math.floor((diff % 3600000) / 60000);
+      if (hrs > 0) return `${hrs}h ${mins}m`;
+      return `${Math.max(1, mins)}m`;
+    }
+    function issuePromoCode(prefix = "PROMO") {
+      const code = `${prefix}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
+      db.validPromoCodes = db.validPromoCodes || [];
+      db.validPromoCodes.push(code);
+      return code;
+    }
+    function maybeGrantWelcomePromo() {
+      if (!db.welcomePromoGranted) {
+        db.welcomePromoGranted = true;
+        const code = issuePromoCode("BEMVINDO");
+        db.notifications.unshift({ id: uid(), title: "🎁 Código de Boas-Vindas!", msg: `Use o código ${code} em "Liberar PRO" para ganhar +50 de limite extra na IA!`, read: false });
+        saveDB();
+        if (typeof showToast === "function") showToast(`🎁 Bem-vindo! Seu código promocional: ${code}`);
+      }
+    }
+    function getEffectiveLimit() { checkQuotaReset(); return BASE_FREE_LIMIT + (db.bonusAiLimit || 0); }
     function consumeAiQuota(cost = 1) {
       if (db.isPro) return true;
+      checkQuotaReset();
       const limit = getEffectiveLimit();
       const used = db.freeAiCount || 0;
       if (used >= limit) {
@@ -973,14 +856,16 @@
       } catch {}
       db.bonusAiLimit = (db.bonusAiLimit || 0) + 50;
       db.shareCount = (db.shareCount || 0) + 1;
-      db.notifications.unshift({ id: uid(), title: "Bônus de Compartilhamento!", msg: "Você ganhou +50 de limite extra na IA por compartilhar o NEXUS AI!", read: false });
+      const promoCode = issuePromoCode("SHARE");
+      db.notifications.unshift({ id: uid(), title: "🎁 Bônus + Código Promocional!", msg: `Você ganhou +50 de limite extra e o código ${promoCode} (+50 extra ao ativar em "Liberar PRO")!`, read: false });
       saveDB();
       applyVisuals();
-      alert("Obrigado por compartilhar! Você ganhou +50 de limite extra na IA!");
+      alert(`Obrigado por compartilhar!\nVocê ganhou +50 de limite extra na IA.\n\n🎁 Seu código promocional extra:\n${promoCode}\n(Ative em "Liberar PRO" para ganhar mais +50!)`);
       renderPage(currentPage);
     };
     function renderQuotaBar() {
       if (db.isPro) return "";
+      checkQuotaReset();
       const limit = getEffectiveLimit();
       const pct = Math.min(100, Math.round(((db.freeAiCount || 0) / limit) * 100));
       const barColor = pct >= 85 ? "#f43f5e" : pct >= 60 ? "#f59e0b" : "var(--accent)";
@@ -990,6 +875,7 @@
           <div class="flex-1 min-w-[100px] h-2 rounded-full bg-white/10 overflow-hidden">
             <div class="h-full rounded-full transition-all duration-300" style="width:${pct}%; background:${barColor};"></div>
           </div>
+          <span class="text-[10px] text-[var(--text-secondary)] shrink-0">Renova em ${formatResetTime()}</span>
           <button type="button" onclick="shareForBonus()" class="text-[11px] px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 hover:bg-emerald-500/25 shrink-0">🎁 Compartilhar (+50)</button>
           <button type="button" onclick="openProModal()" class="text-[11px] text-[var(--accent)] hover:underline shrink-0">Liberar PRO</button>
         </div>
@@ -1179,7 +1065,6 @@
     }
 
     function renderPage(page) {
-      document.body.classList.toggle("ai-mobile-full", page === "ai");
       const main = document.getElementById("main-content");
       main.classList.remove("fade-in");
       void main.offsetWidth;
@@ -1269,22 +1154,8 @@
     function renderAI(main) {
       const conv = db.conversations.find(c => c.id === activeConvId) || null;
       const msgs = conv ? conv.messages : [];
-      const dias = ["domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado"];
-      const hoje = dias[new Date().getDay()];
-      const modes = [["geral","✨ Geral"],["rapido","⚡ Rápido"],["criativo","🎨 Criativo"],["programador","💻 Código"],["professor","🎓 Professor"]];
-      const activeModeId = db.aiMode || "geral";
-      const activeModeObj = modes.find(([id]) => id === activeModeId) || modes[0];
-      const suggestions = [
-        { icon: "file-text", title: "Analise um documento", desc: "Identifique os pontos principais e perguntas", prompt: "Resumir este texto em tópicos" },
-        { icon: "sparkles", title: "Melhore um texto", desc: "Corrija ortografia e deixe mais claro", prompt: "Corrigir ortografia e melhorar estilo" },
-        { icon: "languages", title: "Traduza para inglês", desc: "Versão profissional e natural", prompt: "Traduzir para inglês profissional" },
-        { icon: "code-2", title: "Explique um código", desc: "Entenda passo a passo como funciona", prompt: "Explicar este código passo a passo" }
-      ];
-      const sugIdx = (window._aiSugIdx || 0) % suggestions.length;
-      const sug = suggestions[sugIdx];
-
       main.innerHTML = `
-        <div class="ai-shell h-[calc(100vh-7.5rem)] flex gap-4">
+        <div class="h-[calc(100vh-7.5rem)] flex gap-4">
           <div class="hidden md:flex w-64 card p-3 flex-col shrink-0">
             <button onclick="activeConvId=null;pendingAttachments=[];renderPage('ai')" class="btn-primary w-full py-2 rounded-xl text-xs font-semibold mb-3">+ Nova Conversa</button>
             <div class="flex-1 overflow-y-auto space-y-1">
@@ -1298,18 +1169,7 @@
           </div>
 
           <div id="ai-dropzone" class="flex-1 card flex flex-col overflow-hidden">
-            <!-- Mobile minimal top bar (menu left, voice right) -->
-            <div class="ai-mobile-topbar">
-              <button type="button" onclick="toggleSidebar()" class="ai-circle-btn" aria-label="Menu">
-                <i data-lucide="equal" class="w-5 h-5"></i>
-              </button>
-              <button type="button" id="ai-voice-top-btn" onclick="startVoiceInput('ai-input-mobile', 'ai-voice-top-btn')" class="ai-circle-btn" aria-label="Falar por voz">
-                <i data-lucide="audio-lines" class="w-5 h-5"></i>
-              </button>
-            </div>
-
-            <!-- Desktop header -->
-            <div class="ai-desktop-header px-5 py-3 border-b flex items-center justify-between">
+            <div class="px-5 py-3 border-b flex items-center justify-between">
               <div>
                 <h2 class="font-bold text-sm">NEXUS AI Multimodal</h2>
                 <p class="text-[11px] text-[var(--text-secondary)]">Envie texto, imagens, PDFs ou documentos para análise real</p>
@@ -1320,26 +1180,7 @@
             </div>
             ${renderQuotaBar()}
             <div id="ai-msgs" class="flex-1 overflow-y-auto p-5 space-y-3">
-              ${msgs.length === 0 ? `
-                <!-- Mobile clean centered empty state (uses theme colors) -->
-                <div class="ai-mobile-empty">
-                  <h2 class="text-[22px] font-semibold text-[var(--text-primary)] tracking-tight">Feliz ${hoje} 🌱</h2>
-                  <p class="text-[16px] text-[var(--text-secondary)] mt-1.5">O que desperta sua curiosidade hoje?</p>
-                  <div class="ai-suggestion-stack">
-                    <button type="button" onclick="const inp=document.getElementById('ai-input-mobile')||document.getElementById('ai-input'); if(inp){inp.value='${sug.prompt}';inp.focus();inp.dispatchEvent(new Event('input'));} window._aiSugIdx=(${sugIdx}+1)%${suggestions.length};" class="ai-suggestion-card">
-                      <div class="w-11 h-11 rounded-xl bg-[var(--accent-soft)] text-[var(--accent)] flex items-center justify-center shrink-0">
-                        <i data-lucide="${sug.icon}" class="w-5 h-5"></i>
-                      </div>
-                      <div class="min-w-0 flex-1">
-                        <div class="text-[15px] font-semibold text-[var(--text-primary)] truncate">${sug.title}</div>
-                        <div class="text-[13px] text-[var(--text-secondary)] truncate mt-0.5">${sug.desc}</div>
-                      </div>
-                    </button>
-                  </div>
-                </div>
-                <!-- Desktop empty state -->
-                <div class="ai-desktop-empty text-center py-12 space-y-4"><p class="text-xs text-[var(--text-secondary)]">Arraste imagens/PDFs aqui ou escolha um atalho abaixo:</p><div class="flex flex-wrap justify-center gap-2">${["Resumir este texto em tópicos","Corrigir ortografia e melhorar estilo","Traduzir para inglês profissional","Explicar este código passo a passo"].map(p=>`<button type="button" onclick="document.getElementById('ai-input').value='${p}'" class="px-3 py-1.5 rounded-xl border text-xs hover:border-[var(--accent)]">${p}</button>`).join("")}</div></div>
-              ` :
+              ${msgs.length === 0 ? `<div class="text-center py-12 space-y-4"><p class="text-xs text-[var(--text-secondary)]">Arraste imagens/PDFs aqui ou escolha um atalho abaixo:</p><div class="flex flex-wrap justify-center gap-2">${["Resumir este texto em tópicos","Corrigir ortografia e melhorar estilo","Traduzir para inglês profissional","Explicar este código passo a passo"].map(p=>`<button type="button" onclick="document.getElementById('ai-input').value='${p}'" class="px-3 py-1.5 rounded-xl border text-xs hover:border-[var(--accent)]">${p}</button>`).join("")}</div></div>` :
                 msgs.map((m, idx) => `
                   <div class="flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}">
                     <div class="max-w-[82%] rounded-2xl px-4 py-2.5 text-sm prose-nexus ${m.role === 'user' ? 'btn-primary' : 'bg-[var(--bg-primary)] border'}">
@@ -1350,47 +1191,11 @@
                   </div>
                 `).join("")}
             </div>
-
-            <!-- Mobile clean expandable pill composer (uses theme colors) -->
-            <form id="ai-form-mobile" class="ai-mobile-composer">
-              ${pendingAttachments.length ? `<div class="flex flex-wrap gap-1.5 mb-2">${pendingAttachments.map((a, i) => `<span class="text-[11px] px-2.5 py-1 rounded-full bg-[var(--accent-soft)] text-[var(--accent)]">📎 ${a.name} <button type="button" onclick="pendingAttachments.splice(${i},1);renderPage('ai')" class="ml-1 opacity-70">✕</button></span>`).join("")}</div>` : ""}
-              <div id="ai-pill-bar" class="ai-pill-bar">
-                <label class="ai-icon-btn ai-inline-left cursor-pointer" title="Anexar arquivo">
-                  <i data-lucide="plus" class="w-5 h-5"></i>
-                  <input type="file" multiple class="hidden ai-file-in-mobile" />
-                </label>
-                <input id="ai-input-mobile" type="text" placeholder="Perguntar ao NEXUS" class="ai-pill-input" autocomplete="off" />
-                <button type="button" id="ai-mic-mobile" onclick="startVoiceInput('ai-input-mobile', 'ai-mic-mobile')" class="ai-icon-btn ai-inline-right" title="Falar por voz">
-                  <i data-lucide="mic" class="w-5 h-5"></i>
-                </button>
-                <div class="ai-pill-controls">
-                  <div class="flex items-center gap-2">
-                    <label class="ai-icon-btn cursor-pointer" title="Anexar arquivo">
-                      <i data-lucide="plus" class="w-5 h-5"></i>
-                      <input type="file" multiple class="hidden ai-file-in-mobile" />
-                    </label>
-                    <button type="button" onclick="const ms=['geral','rapido','criativo','programador','professor']; const i=(ms.indexOf(db.aiMode||'geral')+1)%ms.length; db.aiMode=ms[i]; saveDB(); renderPage('ai');" class="text-[12px] font-semibold text-[var(--accent)] bg-[var(--accent-soft)] px-2.5 py-1 rounded-full transition">
-                      ${activeModeObj[1]}
-                    </button>
-                  </div>
-                  <div class="flex items-center gap-1">
-                    <button type="button" id="ai-mic-mobile-exp" onclick="startVoiceInput('ai-input-mobile', 'ai-mic-mobile-exp')" class="ai-icon-btn" title="Falar por voz">
-                      <i data-lucide="mic" class="w-5 h-5"></i>
-                    </button>
-                    <button type="submit" id="ai-send-mobile" class="ai-icon-btn send-ready hidden" title="Enviar">
-                      <i data-lucide="arrow-up" class="w-5 h-5"></i>
-                    </button>
-                  </div>
-                </div>
-              </div>
-            </form>
-
-            <!-- Desktop composer -->
-            <form id="ai-form" class="ai-desktop-form p-3 border-t bg-[var(--bg-secondary)] space-y-2">
+            <form id="ai-form" class="p-3 border-t bg-[var(--bg-secondary)] space-y-2">
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <div class="flex flex-wrap gap-1">
-                  ${modes.map(([id, lbl]) => `
-                    <button type="button" onclick="db.aiMode='${id}';saveDB();renderPage('ai')" class="px-2.5 py-1 rounded-lg text-[10px] font-semibold border transition ${activeModeId===id ? 'bg-[var(--accent-soft)] text-[var(--accent)] border-[var(--accent)]' : 'text-[var(--text-secondary)] hover:bg-[var(--bg-hover)]'}">${lbl}</button>
+                  ${[["geral","✨ Geral"],["rapido","⚡ Rápido"],["criativo","🎨 Criativo"],["programador","💻 Código"],["professor","🎓 Professor"]].map(([id, lbl]) => `
+                    <button type="button" onclick="db.aiMode='${id}';saveDB();renderPage('ai')" class="px-2.5 py-1 rounded-lg text-[10px] font-semibold border transition ${(db.aiMode||'geral')===id ? 'bg-[var(--accent-soft)] text-[var(--accent)] border-[var(--accent)]' : 'text-[var(--text-secondary)] hover:bg-[var(--bg-hover)]'}">${lbl}</button>
                   `).join("")}
                 </div>
               </div>
@@ -1412,43 +1217,6 @@
           </div>
         </div>
       `;
-
-      const mobInput = document.getElementById("ai-input-mobile");
-      const pillBar = document.getElementById("ai-pill-bar");
-      const mobSend = document.getElementById("ai-send-mobile");
-      const mobMicExp = document.getElementById("ai-mic-mobile-exp");
-      if (mobInput && pillBar) {
-        const syncMobState = () => {
-          const hasText = mobInput.value.trim().length > 0;
-          if (mobSend) mobSend.classList.toggle("hidden", !hasText);
-          if (mobMicExp) mobMicExp.classList.toggle("hidden", hasText);
-        };
-        mobInput.onfocus = () => pillBar.classList.add("expanded");
-        mobInput.onblur = () => {
-          setTimeout(() => {
-            if (!mobInput.value.trim() && document.activeElement !== mobInput) {
-              pillBar.classList.remove("expanded");
-            }
-          }, 150);
-        };
-        mobInput.oninput = syncMobState;
-        syncMobState();
-      }
-      document.querySelectorAll(".ai-file-in-mobile").forEach(inp => {
-        inp.onchange = async (e) => {
-          for (const f of e.target.files) pendingAttachments.push(await fileToAttachment(f));
-          renderPage("ai");
-        };
-      });
-      const mobForm = document.getElementById("ai-form-mobile");
-      if (mobForm) {
-        mobForm.onsubmit = (e) => {
-          e.preventDefault();
-          const deskInput = document.getElementById("ai-input");
-          if (deskInput && mobInput) deskInput.value = mobInput.value;
-          document.getElementById("ai-form").dispatchEvent(new Event("submit", { cancelable: true, bubbles: true }));
-        };
-      }
 
       document.getElementById("ai-file-in").onchange = async (e) => {
         for (const f of e.target.files) pendingAttachments.push(await fileToAttachment(f));
@@ -3001,6 +2769,7 @@
         av.innerHTML = db.user.avatar ? `<img src="${db.user.avatar}" class="w-full h-full object-cover" />` : db.user.name.slice(0, 2).toUpperCase();
         navigate("dashboard");
         startRealTimeLocation();
+        maybeGrantWelcomePromo();
         if (!db.onboardingDone) openOnboarding();
       }
       lucide.createIcons();
