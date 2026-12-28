@@ -491,6 +491,9 @@
         <button data-page="info" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-left text-[var(--text-secondary)]">
           <i data-lucide="globe" class="w-4 h-4 shrink-0"></i> <span class="sidebar-label">Informações</span>
         </button>
+        <button data-page="oportunidades" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-left text-[var(--text-secondary)]">
+          <i data-lucide="briefcase" class="w-4 h-4 shrink-0"></i> <span class="sidebar-label">Oportunidades</span>
+        </button>
         <button data-page="settings" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-left text-[var(--text-secondary)]">
           <i data-lucide="settings" class="w-4 h-4 shrink-0"></i> <span class="sidebar-label">Configurações</span>
         </button>
@@ -1029,7 +1032,8 @@
       { id: "studio", label: "Estúdio", desc: "Criação de textos, slides e código" },
       { id: "games", label: "Jogos", desc: "Pixel Farm, Snake Neon e criador de jogos IA" },
       { id: "ultra", label: "ULTRA Hub", desc: "5 ferramentas exclusivas do plano NEXUS ULTRA" },
-      { id: "info", label: "Informações", desc: "Clima GPS, cotações, tradutor e notícias" }
+      { id: "info", label: "Informações", desc: "Clima GPS, cotações, tradutor e notícias" },
+      { id: "oportunidades", label: "Oportunidades", desc: "Empregos, Carros/IPVA/FIPE e Imóveis" }
     ];
 
     function applyModulesVisibility() {
@@ -1228,6 +1232,7 @@
       else if (page === "games") renderGames(main);
       else if (page === "ultra") renderUltra(main);
       else if (page === "info") renderInfo(main);
+      else if (page === "oportunidades") renderOportunidades(main);
       else if (page === "settings") renderSettings(main);
       lucide.createIcons();
     }
@@ -2822,6 +2827,202 @@
         const finalPrompt = w.prompt.includes("{{texto}}") ? w.prompt.replaceAll("{{texto}}", val) : `${w.prompt}\n\n${val}`;
         out.innerHTML = marked.parse(await callGemini({ prompt: finalPrompt }));
       } catch (err) { out.textContent = err.message; }
+    };
+
+    // ====== 8.5 OPORTUNIDADES (EMPREGOS, CARROS/IPVA/FIPE, IMÓVEIS) ======
+    let oppTab = "jobs";
+    function renderOportunidades(main) {
+      main.innerHTML = `
+        <div class="flex flex-wrap justify-between items-center gap-3">
+          <div>
+            <h1 class="text-2xl font-bold">💼 Oportunidades</h1>
+            <p class="text-xs text-[var(--text-secondary)]">Empregos fáceis e bons, carros novos/usados com FIPE + IPVA e imóveis.</p>
+          </div>
+          <div class="flex flex-wrap gap-1 bg-[var(--bg-secondary)] p-1 rounded-xl border text-xs">
+            ${[["jobs","💼 Empregos"],["cars","🚗 Carros & IPVA"],["homes","🏠 Imóveis"]].map(([id, l]) => `
+              <button onclick="oppTab='${id}';renderPage('oportunidades')" class="tab-btn px-3 py-1.5 rounded-lg ${oppTab===id?'active':'text-[var(--text-secondary)]'}">${l}</button>
+            `).join("")}
+          </div>
+        </div>
+        <div id="opp-body"></div>
+      `;
+      const ob = document.getElementById("opp-body");
+
+      if (oppTab === "jobs") {
+        ob.innerHTML = `
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+            <div class="card p-5 space-y-3 lg:col-span-2">
+              <h3 class="font-bold text-sm">🔍 Buscar Empregos Reais</h3>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <input id="jb-role" placeholder="Cargo ou área (ex: Atendimento, Auxiliar, Dev, Remoto)" class="input-field w-full text-xs" />
+                <input id="jb-city" placeholder="Cidade ou Remoto" class="input-field w-full text-xs" value="${esc(liveLocation.city || '')}" />
+              </div>
+              <div class="flex flex-wrap gap-2 text-xs">
+                <button onclick="openJobPortal('linkedin')" class="px-3 py-2 rounded-xl border hover:bg-[var(--bg-hover)]">LinkedIn</button>
+                <button onclick="openJobPortal('indeed')" class="px-3 py-2 rounded-xl border hover:bg-[var(--bg-hover)]">Indeed</button>
+                <button onclick="openJobPortal('infojobs')" class="px-3 py-2 rounded-xl border hover:bg-[var(--bg-hover)]">InfoJobs</button>
+                <button onclick="openJobPortal('catho')" class="px-3 py-2 rounded-xl border hover:bg-[var(--bg-hover)]">Catho</button>
+                <button onclick="openJobPortal('gupy')" class="px-3 py-2 rounded-xl border hover:bg-[var(--bg-hover)]">Gupy</button>
+              </div>
+              <div class="pt-3 border-t space-y-2">
+                <button id="jb-ai-btn" class="btn-primary px-5 py-2 rounded-xl text-xs font-semibold">✨ IA: Sugerir Melhores Empregos Fáceis pra Mim</button>
+                <div id="jb-ai-out" class="hidden p-3.5 rounded-xl bg-[var(--bg-primary)] border text-xs prose-nexus max-h-72 overflow-y-auto"></div>
+              </div>
+            </div>
+            <div class="card p-5 space-y-2.5 text-xs">
+              <h3 class="font-bold text-sm">⚡ Áreas mais fáceis de entrar</h3>
+              <ul class="space-y-1.5 text-[var(--text-secondary)]">
+                <li>• <strong>Atendimento / Suporte Remoto</strong> — alta demanda e pouca exigência inicial.</li>
+                <li>• <strong>Auxiliar Administrativo / Logística</strong> — ótimo para primeiro emprego CLT.</li>
+                <li>• <strong>Vendas / SDR Júnior</strong> — salário fixo + comissão rápida.</li>
+                <li>• <strong>Social Media / Designer Jr.</strong> — dá para começar como freelancer.</li>
+                <li>• <strong>Técnico de TI / Suporte</strong> — boa porta de entrada para salários maiores.</li>
+              </ul>
+            </div>
+          </div>`;
+        document.getElementById("jb-ai-btn").onclick = async () => {
+          const role = document.getElementById("jb-role").value.trim() || "iniciante sem experiência";
+          const city = document.getElementById("jb-city").value.trim() || "Brasil / Remoto";
+          const out = document.getElementById("jb-ai-out");
+          out.classList.remove("hidden"); out.innerHTML = "Analisando oportunidades...";
+          try {
+            const r = await callGemini({ prompt: `Sugira os 6 melhores empregos fáceis de conseguir e com bom custo-benefício/salário no Brasil para o perfil "${role}" em "${city}". Para cada um informe: faixa salarial média no Brasil, como conseguir rápido e dicas de entrevista. Responda em Markdown em português brasileiro.` });
+            out.innerHTML = marked.parse(r);
+          } catch (err) { out.textContent = err.message; }
+        };
+      } else if (oppTab === "cars") {
+        ob.innerHTML = `
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <div class="card p-5 space-y-3">
+              <h3 class="font-bold text-sm">🚗 Procurar Carros (Novos & Usados)</h3>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <input id="car-q" placeholder="Modelo (ex: Onix, Civic, HB20, Corolla)" class="input-field w-full text-xs" />
+                <select id="car-cond" class="input-field w-full text-xs">
+                  <option value="todos">Novos e Usados</option>
+                  <option value="usados">Apenas Usados</option>
+                  <option value="novos">Apenas 0km (Novos)</option>
+                </select>
+              </div>
+              <div class="flex flex-wrap gap-2 text-xs">
+                <button onclick="openCarPortal('webmotors')" class="px-3 py-2 rounded-xl border hover:bg-[var(--bg-hover)]">Webmotors</button>
+                <button onclick="openCarPortal('ml')" class="px-3 py-2 rounded-xl border hover:bg-[var(--bg-hover)]">Mercado Livre</button>
+                <button onclick="openCarPortal('olx')" class="px-3 py-2 rounded-xl border hover:bg-[var(--bg-hover)]">OLX</button>
+                <button onclick="openCarPortal('icarros')" class="px-3 py-2 rounded-xl border hover:bg-[var(--bg-hover)]">iCarros</button>
+              </div>
+              <div class="pt-3 border-t space-y-2">
+                <p class="text-xs font-semibold">✨ Comparativo Rápido com IA</p>
+                <button id="car-ai-btn" class="btn-primary px-4 py-2 rounded-xl text-xs font-semibold">Avaliar Preço & Consumo</button>
+                <div id="car-ai-out" class="hidden p-3 rounded-xl bg-[var(--bg-primary)] border text-xs prose-nexus max-h-60 overflow-y-auto"></div>
+              </div>
+            </div>
+            <div class="card p-5 space-y-3">
+              <h3 class="font-bold text-sm">🧮 Calculadora de IPVA por Estado</h3>
+              <p class="text-[11px] text-[var(--text-secondary)]">Estime o IPVA anual usando o valor da Tabela FIPE ou preço do anúncio.</p>
+              <input id="ipva-val" type="number" step="100" placeholder="Valor do carro (R$, ex: 65000)" class="input-field w-full text-xs" />
+              <select id="ipva-uf" class="input-field w-full text-xs">
+                <option value="0.04">SP / RJ / MG — 4%</option>
+                <option value="0.035">PR / DF / GO — 3,5%</option>
+                <option value="0.03">RS / PE / CE / MS — 3%</option>
+                <option value="0.025">BA / PA / PB / RN — 2,5%</option>
+                <option value="0.02">SC / ES / AC / TO / RR — 2%</option>
+              </select>
+              <button onclick="calcIPVA()" class="btn-primary w-full py-2 rounded-xl text-xs font-semibold">Calcular IPVA</button>
+              <div id="ipva-out" class="text-xs font-semibold text-center pt-1"></div>
+            </div>
+          </div>`;
+        document.getElementById("car-ai-btn").onclick = async () => {
+          const model = document.getElementById("car-q").value.trim();
+          if (!model) return showToast("Digite o modelo do carro primeiro.");
+          const out = document.getElementById("car-ai-out");
+          out.classList.remove("hidden"); out.innerHTML = "Analisando modelo...";
+          try {
+            const r = await callGemini({ prompt: `Faça uma análise rápida em português brasileiro sobre o carro "${model}" (${document.getElementById("car-cond").value}): faixa de preço aproximada no Brasil, consumo médio, custo de manutenção, principais pontos positivos e cuidados antes de comprar.` });
+            out.innerHTML = marked.parse(r);
+          } catch (err) { out.textContent = err.message; }
+        };
+      } else {
+        ob.innerHTML = `
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <div class="card p-5 space-y-3">
+              <h3 class="font-bold text-sm">🏠 Procurar Imóveis (Comprar ou Alugar)</h3>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <input id="hm-city" placeholder="Cidade ou bairro" class="input-field w-full text-xs" value="${esc(liveLocation.city || '')}" />
+                <select id="hm-type" class="input-field w-full text-xs">
+                  <option value="comprar">Comprar</option>
+                  <option value="alugar">Alugar</option>
+                </select>
+              </div>
+              <div class="flex flex-wrap gap-2 text-xs">
+                <button onclick="openHomePortal('zap')" class="px-3 py-2 rounded-xl border hover:bg-[var(--bg-hover)]">Zap Imóveis</button>
+                <button onclick="openHomePortal('vivareal')" class="px-3 py-2 rounded-xl border hover:bg-[var(--bg-hover)]">VivaReal</button>
+                <button onclick="openHomePortal('quintoandar')" class="px-3 py-2 rounded-xl border hover:bg-[var(--bg-hover)]">QuintoAndar</button>
+                <button onclick="openHomePortal('olx')" class="px-3 py-2 rounded-xl border hover:bg-[var(--bg-hover)]">OLX Imóveis</button>
+              </div>
+            </div>
+            <div class="card p-5 space-y-3">
+              <h3 class="font-bold text-sm">🧮 Simulador de Financiamento Imobiliário</h3>
+              <div class="grid grid-cols-2 gap-2">
+                <input id="hm-val" type="number" placeholder="Valor do imóvel (R$)" class="input-field text-xs" value="300000" />
+                <input id="hm-down" type="number" placeholder="Entrada (R$)" class="input-field text-xs" value="60000" />
+                <input id="hm-rate" type="number" step="0.1" placeholder="Juros anual (%)" class="input-field text-xs" value="9.5" />
+                <input id="hm-years" type="number" placeholder="Prazo (anos)" class="input-field text-xs" value="30" />
+              </div>
+              <button onclick="calcMortgage()" class="btn-primary w-full py-2 rounded-xl text-xs font-semibold">Simular Parcela</button>
+              <div id="hm-out" class="text-xs font-semibold text-center pt-1"></div>
+            </div>
+          </div>`;
+      }
+    }
+    window.openJobPortal = (site) => {
+      const q = encodeURIComponent(document.getElementById("jb-role")?.value.trim() || "emprego");
+      const loc = encodeURIComponent(document.getElementById("jb-city")?.value.trim() || "Brasil");
+      const urls = {
+        linkedin: `https://www.linkedin.com/jobs/search/?keywords=${q}&location=${loc}`,
+        indeed: `https://br.indeed.com/jobs?q=${q}&l=${loc}`,
+        infojobs: `https://www.infojobs.com.br/empregos.aspx?palabra=${q}`,
+        catho: `https://www.catho.com.br/vagas/${q}/`,
+        gupy: `https://portal.gupy.io/job-search/term=${q}`
+      };
+      window.open(urls[site], "_blank");
+    };
+    window.openCarPortal = (site) => {
+      const q = encodeURIComponent(document.getElementById("car-q")?.value.trim() || "carros");
+      const cond = document.getElementById("car-cond")?.value || "todos";
+      const urls = {
+        webmotors: `https://www.webmotors.com.br/carros/${cond === 'novos' ? 'novos' : cond === 'usados' ? 'usados' : 'estoque'}?q=${q}`,
+        ml: `https://lista.mercadolivre.com.br/veiculos/carros/${q}`,
+        olx: `https://www.olx.com.br/autos-e-pecas/carros-vans-e-utilitarios?q=${q}`,
+        icarros: `https://www.icarros.com.br/ache/listaanuncios.jsp?bid=0&opcaocombustivel=0&q=${q}`
+      };
+      window.open(urls[site], "_blank");
+    };
+    window.calcIPVA = () => {
+      const val = parseFloat(document.getElementById("ipva-val").value) || 0;
+      const rate = parseFloat(document.getElementById("ipva-uf").value) || 0.04;
+      if (val <= 0) return showToast("Digite um valor válido para o carro.");
+      const ipva = val * rate;
+      document.getElementById("ipva-out").innerHTML = `IPVA estimado: <span class="text-amber-400 text-base">${fmtBRL(ipva)}/ano</span><br><span class="text-[11px] text-[var(--text-secondary)]">(~${fmtBRL(ipva / 5)} em 5x ou ${fmtBRL(ipva / 12)}/mês)</span>`;
+    };
+    window.openHomePortal = (site) => {
+      const q = encodeURIComponent(document.getElementById("hm-city")?.value.trim() || "Brasil");
+      const type = document.getElementById("hm-type")?.value || "comprar";
+      const urls = {
+        zap: `https://www.zapimoveis.com.br/${type === 'alugar' ? 'aluguel' : 'venda'}/imoveis/?onde=${q}`,
+        vivareal: `https://www.vivareal.com.br/${type === 'alugar' ? 'aluguel' : 'venda'}/?q=${q}`,
+        quintoandar: `https://www.quintoandar.com.br/${type === 'alugar' ? 'alugar' : 'comprar'}/imovel/${q}`,
+        olx: `https://www.olx.com.br/imoveis/${type === 'alugar' ? 'aluguel' : 'venda'}?q=${q}`
+      };
+      window.open(urls[site], "_blank");
+    };
+    window.calcMortgage = () => {
+      const val = parseFloat(document.getElementById("hm-val").value) || 0;
+      const down = parseFloat(document.getElementById("hm-down").value) || 0;
+      const rateYr = (parseFloat(document.getElementById("hm-rate").value) || 9.5) / 100;
+      const months = Math.max(1, (parseFloat(document.getElementById("hm-years").value) || 30) * 12);
+      const principal = Math.max(0, val - down);
+      const r = rateYr / 12;
+      const pmt = r > 0 ? principal * (r * Math.pow(1 + r, months)) / (Math.pow(1 + r, months) - 1) : principal / months;
+      document.getElementById("hm-out").innerHTML = `Parcela estimada (Price): <span class="text-emerald-400 text-base">${fmtBRL(pmt)}/mês</span><br><span class="text-[11px] text-[var(--text-secondary)]">Valor financiado: ${fmtBRL(principal)} em ${months} meses</span>`;
     };
 
     // ====== 8. INFORMAÇÕES ======
