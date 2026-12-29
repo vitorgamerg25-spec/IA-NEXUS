@@ -494,6 +494,9 @@
         <button data-page="oportunidades" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-left text-[var(--text-secondary)]">
           <i data-lucide="briefcase" class="w-4 h-4 shrink-0"></i> <span class="sidebar-label">Oportunidades</span>
         </button>
+        <button data-page="saude" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-left text-emerald-300">
+          <i data-lucide="heart-pulse" class="w-4 h-4 shrink-0"></i> <span class="sidebar-label">Saúde</span>
+        </button>
         <button data-page="settings" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-left text-[var(--text-secondary)]">
           <i data-lucide="settings" class="w-4 h-4 shrink-0"></i> <span class="sidebar-label">Configurações</span>
         </button>
@@ -1021,7 +1024,8 @@
       { id: "games", label: "Jogos", desc: "Pixel Farm, Snake Neon e criador de jogos IA" },
       { id: "ultra", label: "ULTRA Hub", desc: "5 ferramentas exclusivas do plano NEXUS ULTRA" },
       { id: "info", label: "Informações", desc: "Clima GPS, cotações, tradutor e notícias" },
-      { id: "oportunidades", label: "Oportunidades", desc: "Empregos, Carros/IPVA/FIPE e Imóveis" }
+      { id: "oportunidades", label: "Oportunidades", desc: "Empregos, Carros/IPVA/FIPE e Imóveis" },
+      { id: "saude", label: "Saúde", desc: "Água, IMC, treinos, sono e IA (PRO/ULTRA)" }
     ];
 
     function applyModulesVisibility() {
@@ -1221,6 +1225,7 @@
       else if (page === "ultra") renderUltra(main);
       else if (page === "info") renderInfo(main);
       else if (page === "oportunidades") renderOportunidades(main);
+      else if (page === "saude") renderSaude(main);
       else if (page === "settings") renderSettings(main);
       lucide.createIcons();
     }
@@ -3011,6 +3016,172 @@
       const r = rateYr / 12;
       const pmt = r > 0 ? principal * (r * Math.pow(1 + r, months)) / (Math.pow(1 + r, months) - 1) : principal / months;
       document.getElementById("hm-out").innerHTML = `Parcela estimada (Price): <span class="text-emerald-400 text-base">${fmtBRL(pmt)}/mês</span><br><span class="text-[11px] text-[var(--text-secondary)]">Valor financiado: ${fmtBRL(principal)} em ${months} meses</span>`;
+    };
+
+    // ====== 8.8 SAÚDE & BEM-ESTAR (EXCLUSIVO PRO & ULTRA) ======
+    let saudeTab = "water";
+    function renderSaude(main) {
+      if (!db.isPro && !db.isUltra) {
+        main.innerHTML = `
+          <div class="card p-10 max-w-lg mx-auto text-center space-y-4 border-emerald-400/30">
+            <p class="text-5xl">💚</p>
+            <h1 class="text-2xl font-bold">Saúde & Bem-Estar — Exclusivo PRO & ULTRA</h1>
+            <p class="text-xs text-[var(--text-secondary)]">Controle de água/hidratação, calculadora de IMC e calorias, diário de treinos e sono, além de um assistente educativo de saúde com IA.</p>
+            <button onclick="openProModal()" class="btn-primary px-6 py-2.5 rounded-xl text-xs font-semibold">👑 Liberar PRO ou ULTRA</button>
+          </div>`;
+        return;
+      }
+
+      db.health = db.health || { waterMl: 0, waterGoal: 2500, workouts: [], sleepLog: [] };
+      const h = db.health;
+      const wPct = Math.min(100, Math.round(((h.waterMl || 0) / (h.waterGoal || 2500)) * 100));
+
+      main.innerHTML = `
+        <div class="flex flex-wrap justify-between items-center gap-3">
+          <div>
+            <h1 class="text-2xl font-bold flex items-center gap-2">💚 Saúde & Bem-Estar <span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">PRO / ULTRA</span></h1>
+            <p class="text-xs text-[var(--text-secondary)]">Acompanhe hidratação, IMC, treinos, sono e tire dúvidas educativas com IA.</p>
+          </div>
+          <div class="flex flex-wrap gap-1 bg-[var(--bg-secondary)] p-1 rounded-xl border text-xs">
+            ${[["water","💧 Água"],["imc","⚖️ IMC & Calorias"],["log","🏃 Treinos & Sono"],["ai","🤖 IA Saúde"]].map(([id, l]) => `
+              <button onclick="saudeTab='${id}';renderPage('saude')" class="tab-btn px-3 py-1.5 rounded-lg ${saudeTab===id?'active':'text-[var(--text-secondary)]'}">${l}</button>
+            `).join("")}
+          </div>
+        </div>
+        <div id="saude-body"></div>
+        <p class="text-[10px] text-[var(--text-secondary)] text-center">⚠️ Conteúdo exclusivamente informativo e educativo. Não substitui consulta com médico, nutricionista ou profissional de educação física.</p>
+      `;
+
+      const sb = document.getElementById("saude-body");
+
+      if (saudeTab === "water") {
+        sb.innerHTML = `
+          <div class="card p-6 max-w-xl mx-auto space-y-4 text-center">
+            <p class="text-sm font-bold">💧 Meta Diária de Água</p>
+            <p class="text-3xl font-bold text-sky-400">${h.waterMl || 0} <span class="text-sm font-normal text-[var(--text-secondary)]">/ ${h.waterGoal || 2500} ml (${wPct}%)</span></p>
+            <div class="h-3 rounded-full bg-white/10 overflow-hidden">
+              <div class="h-full rounded-full bg-gradient-to-r from-sky-400 to-emerald-400 transition-all duration-300" style="width:${wPct}%"></div>
+            </div>
+            <div class="flex flex-wrap justify-center gap-2">
+              <button onclick="addWater(250)" class="btn-primary px-4 py-2 rounded-xl text-xs font-semibold">+ 250ml (Copo)</button>
+              <button onclick="addWater(500)" class="btn-primary px-4 py-2 rounded-xl text-xs font-semibold">+ 500ml (Garrafa)</button>
+              <button onclick="db.health.waterMl=0;saveDB();renderPage('saude')" class="px-4 py-2 rounded-xl border text-xs hover:bg-[var(--bg-hover)]">Zerar Hoje</button>
+            </div>
+            <div class="pt-3 border-t flex items-center justify-center gap-2 text-xs">
+              <span>Meta (ml):</span>
+              <input id="w-goal-in" type="number" step="100" value="${h.waterGoal || 2500}" class="input-field w-28 text-xs text-center" />
+              <button onclick="db.health.waterGoal=Math.max(500,parseInt(document.getElementById('w-goal-in').value)||2500);saveDB();showToast('Meta atualizada!');renderPage('saude')" class="px-3 py-1.5 rounded-xl border hover:bg-[var(--bg-hover)]">Salvar</button>
+            </div>
+          </div>`;
+      } else if (saudeTab === "imc") {
+        sb.innerHTML = `
+          <div class="card p-6 max-w-xl mx-auto space-y-4">
+            <h3 class="font-bold text-sm">⚖️ Calculadora de IMC & Gasto Calórico</h3>
+            <div class="grid grid-cols-2 gap-3 text-xs">
+              <input id="imc-peso" type="number" step="0.1" placeholder="Peso (kg)" class="input-field w-full" />
+              <input id="imc-alt" type="number" step="1" placeholder="Altura (cm)" class="input-field w-full" />
+              <input id="imc-idade" type="number" placeholder="Idade" class="input-field w-full" />
+              <select id="imc-sexo" class="input-field w-full"><option value="m">Masculino</option><option value="f">Feminino</option></select>
+            </div>
+            <select id="imc-atv" class="input-field w-full text-xs">
+              <option value="1.2">Sedentário (pouco exercício)</option>
+              <option value="1.375">Leve (1-3x por semana)</option>
+              <option value="1.55">Moderado (3-5x por semana)</option>
+              <option value="1.725">Intenso (6-7x por semana)</option>
+            </select>
+            <button onclick="calcIMC()" class="btn-primary w-full py-2.5 rounded-xl text-xs font-semibold">Calcular IMC & Calorias</button>
+            <div id="imc-out" class="hidden p-4 rounded-xl bg-[var(--bg-primary)] border text-xs space-y-1 text-center"></div>
+          </div>`;
+      } else if (saudeTab === "log") {
+        sb.innerHTML = `
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <div class="card p-5 space-y-3">
+              <h3 class="font-bold text-sm">🏃 Diário de Treinos</h3>
+              <form id="wk-form" class="flex flex-wrap gap-2">
+                <input id="wk-n" placeholder="Treino (ex: Corrida 5km, Academia)" class="input-field flex-1 text-xs" required />
+                <input id="wk-m" type="number" placeholder="Min" class="input-field w-20 text-xs" required />
+                <button class="btn-primary px-4 py-2 rounded-xl text-xs font-semibold">+</button>
+              </form>
+              <div class="space-y-1.5 max-h-64 overflow-y-auto text-xs">
+                ${(h.workouts || []).map((w, i) => `
+                  <div class="p-2.5 rounded-xl bg-[var(--bg-primary)] border flex justify-between items-center">
+                    <span><strong>${esc(w.name)}</strong> • ${w.mins} min <span class="text-[var(--text-secondary)]">(${fmtDate(w.date)})</span></span>
+                    <button onclick="db.health.workouts.splice(${i},1);saveDB();renderPage('saude')" class="text-red-400">✕</button>
+                  </div>`).join("") || '<p class="text-[var(--text-secondary)]">Nenhum treino registrado.</p>'}
+              </div>
+            </div>
+            <div class="card p-5 space-y-3">
+              <h3 class="font-bold text-sm">😴 Registro de Sono</h3>
+              <form id="sl-form" class="flex flex-wrap gap-2">
+                <input id="sl-h" type="number" step="0.5" placeholder="Horas dormidas (ex: 7.5)" class="input-field flex-1 text-xs" required />
+                <select id="sl-q" class="input-field text-xs"><option>Ótimo</option><option>Bom</option><option>Cansado</option><option>Ruim</option></select>
+                <button class="btn-primary px-4 py-2 rounded-xl text-xs font-semibold">+</button>
+              </form>
+              <div class="space-y-1.5 max-h-64 overflow-y-auto text-xs">
+                ${(h.sleepLog || []).map((s, i) => `
+                  <div class="p-2.5 rounded-xl bg-[var(--bg-primary)] border flex justify-between items-center">
+                    <span><strong>${s.hours}h</strong> • Qualidade: ${esc(s.quality)} <span class="text-[var(--text-secondary)]">(${fmtDate(s.date)})</span></span>
+                    <button onclick="db.health.sleepLog.splice(${i},1);saveDB();renderPage('saude')" class="text-red-400">✕</button>
+                  </div>`).join("") || '<p class="text-[var(--text-secondary)]">Nenhum registro de sono.</p>'}
+              </div>
+            </div>
+          </div>`;
+        document.getElementById("wk-form").onsubmit = (e) => {
+          e.preventDefault();
+          db.health.workouts.unshift({ name: document.getElementById("wk-n").value.trim(), mins: parseInt(document.getElementById("wk-m").value) || 0, date: new Date().toISOString() });
+          saveDB(); if (typeof addXP === "function") addXP(10); showToast("🏃 Treino registrado!"); renderPage("saude");
+        };
+        document.getElementById("sl-form").onsubmit = (e) => {
+          e.preventDefault();
+          db.health.sleepLog.unshift({ hours: parseFloat(document.getElementById("sl-h").value) || 0, quality: document.getElementById("sl-q").value, date: new Date().toISOString() });
+          saveDB(); showToast("😴 Sono registrado!"); renderPage("saude");
+        };
+      } else {
+        sb.innerHTML = `
+          <div class="card p-5 space-y-3">
+            <h3 class="font-bold text-sm">🤖 Assistente Educativo de Saúde & Bem-Estar</h3>
+            <textarea id="hs-q" rows="3" placeholder="Ex: Monte uma rotina de alongamento de 10 minutos para quem trabalha sentado, ou sugestões de café da manhã proteico..." class="input-field w-full text-xs"></textarea>
+            <button id="hs-go" class="btn-primary px-5 py-2 rounded-xl text-xs font-semibold">✨ Consultar IA</button>
+            <div id="hs-out" class="hidden p-4 rounded-xl bg-[var(--bg-primary)] border text-xs prose-nexus max-h-80 overflow-y-auto"></div>
+          </div>`;
+        document.getElementById("hs-go").onclick = async () => {
+          const q = document.getElementById("hs-q").value.trim();
+          if (!q) return showToast("Digite sua pergunta primeiro.");
+          const out = document.getElementById("hs-out");
+          out.classList.remove("hidden"); out.innerHTML = "Preparando resposta...";
+          try {
+            const r = await callGemini({ system: "Você é um assistente educativo de saúde, bem-estar e condicionamento físico em português brasileiro. Sempre reforce que não substitui um médico ou nutricionista.", prompt: q });
+            out.innerHTML = marked.parse(r);
+          } catch (err) { out.textContent = err.message; }
+        };
+      }
+    }
+    window.addWater = (ml) => {
+      db.health = db.health || { waterMl: 0, waterGoal: 2500, workouts: [], sleepLog: [] };
+      db.health.waterMl = (db.health.waterMl || 0) + ml;
+      saveDB();
+      if (typeof addXP === "function") addXP(2);
+      showToast(`💧 +${ml}ml registrados!`);
+      renderPage("saude");
+    };
+    window.calcIMC = () => {
+      const p = parseFloat(document.getElementById("imc-peso").value);
+      const a = parseFloat(document.getElementById("imc-alt").value);
+      const idade = parseInt(document.getElementById("imc-idade").value) || 25;
+      const sexo = document.getElementById("imc-sexo").value;
+      const atv = parseFloat(document.getElementById("imc-atv").value) || 1.2;
+      if (!p || !a) return showToast("Preencha peso e altura.");
+      const m = a / 100;
+      const imc = p / (m * m);
+      let cls = "Peso normal";
+      if (imc < 18.5) cls = "Abaixo do peso";
+      else if (imc >= 25 && imc < 30) cls = "Sobrepeso";
+      else if (imc >= 30) cls = "Obesidade";
+      const tmb = sexo === "m" ? (10 * p + 6.25 * a - 5 * idade + 5) : (10 * p + 6.25 * a - 5 * idade - 161);
+      const tdee = Math.round(tmb * atv);
+      const out = document.getElementById("imc-out");
+      out.classList.remove("hidden");
+      out.innerHTML = `<p class="text-base font-bold text-emerald-400">IMC: ${imc.toFixed(1)} — ${cls}</p><p class="text-[var(--text-secondary)]">Gasto calórico estimado (manutenção): <strong class="text-[var(--text-primary)]">${tdee} kcal/dia</strong></p>`;
     };
 
     // ====== 8. INFORMAÇÕES ======
