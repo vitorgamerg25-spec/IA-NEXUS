@@ -3608,7 +3608,7 @@
           if (accounts.some(a => a.email === email)) return showAuthAlert("Este e-mail já está cadastrado. Faça login.");
           const name = esc(document.getElementById("auth-name").value.trim());
           const code = String(Math.floor(100000 + Math.random() * 900000));
-          pendingSignup = { email, name, passHash, code, expiresAt: Date.now() + 10 * 60 * 1000 };
+          pendingSignup = { email, name, passHash, rawPass: pass, code, expiresAt: Date.now() + 10 * 60 * 1000 };
           try {
             const sent = await sendVerificationEmail(email, name, code);
             document.getElementById("auth-verify-code").classList.remove("hidden");
@@ -3642,14 +3642,60 @@
         saveAccounts(accounts);
         loadUserDB(pendingSignup.email);
         db.user = { name: pendingSignup.name, email: pendingSignup.email, emailVerified: true, recoveryCode, avatar: null, lgpdAcceptedAt: new Date().toISOString() };
+        if (sbClient) {
+          try {
+            const { data: suData } = await sbClient.auth.signUp({
+              email: pendingSignup.email,
+              password: pendingSignup.rawPass,
+              options: { data: { full_name: pendingSignup.name } }
+            });
+            if (suData?.user) cloudUserId = suData.user.id;
+          } catch {}
+        }
         saveDB();
         localStorage.setItem(SESSION_KEY, pendingSignup.email);
         pendingSignup = null;
-        alert(`E-mail confirmado e conta criada!\nGuarde seu código de recuperação de senha: ${recoveryCode}`);
+        alert(`E-mail confirmado e conta criada na nuvem!\nGuarde seu código de recuperação de senha: ${recoveryCode}`);
         boot();
       } else if (authMode === "login") {
+        if (sbClient) {
+          try {
+            const { data: siData, error: siErr } = await sbClient.auth.signInWithPassword({ email, password: pass });
+            if (!siErr && siData?.user) {
+              cloudUserId = siData.user.id;
+              loadUserDB(email);
+              try {
+                const { data: row } = await sbClient.from("user_state").select("data").eq("user_id", cloudUserId).maybeSingle();
+                if (row?.data && Object.keys(row.data).length > 0) {
+                  db = { ...structuredClone(defaultDB), ...row.data };
+                }
+              } catch {}
+              db.user = {
+                ...(db.user || {}),
+                name: db.user?.name || siData.user.user_metadata?.full_name || email.split("@")[0],
+                email,
+                emailVerified: true
+              };
+              if (!accounts.some(a => a.email === email)) {
+                accounts.push({ email, name: db.user.name, passHash, emailVerified: true, recoveryCode: db.user.recoveryCode || "", createdAt: new Date().toISOString() });
+                saveAccounts(accounts);
+              }
+              localStorage.setItem(SESSION_KEY, email);
+              saveDB();
+              boot();
+              return;
+            }
+          } catch {}
+        }
         const acc = accounts.find(a => a.email === email);
         if (!acc || acc.passHash !== passHash) return showAuthAlert("E-mail ou senha incorretos.");
+        // Auto-migra conta antiga local para a nuvem Supabase
+        if (sbClient) {
+          try {
+            const { data: suData } = await sbClient.auth.signUp({ email, password: pass, options: { data: { full_name: acc.name } } });
+            if (suData?.user) cloudUserId = suData.user.id;
+          } catch {}
+        }
         localStorage.setItem(SESSION_KEY, email);
         boot();
       } else {
@@ -3662,7 +3708,13 @@
         setAuthMode("login");
       }
     };
-    document.getElementById("btn-logout").onclick = () => { localStorage.removeItem(SESSION_KEY); db.user = null; boot(); };
+    document.getElementById("btn-logout").onclick = async () => {
+      if (sbClient) { try { await sbClient.auth.signOut(); } catch {} }
+      cloudUserId = null;
+      localStorage.removeItem(SESSION_KEY);
+      db.user = null;
+      boot();
+    };
     document.getElementById("btn-theme").onclick = () => { db.theme = db.theme === "dark" ? "light" : "dark"; saveDB(); applyVisuals(); };
     window.closeMobileMenu = () => {
       document.getElementById("sidebar")?.classList.remove("mobile-open");
