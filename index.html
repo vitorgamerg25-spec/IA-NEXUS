@@ -497,6 +497,9 @@
         <button data-page="saude" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-left text-emerald-300">
           <i data-lucide="heart-pulse" class="w-4 h-4 shrink-0"></i> <span class="sidebar-label">Saúde</span>
         </button>
+        <button data-page="diaadia" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-left text-[var(--text-secondary)]">
+          <i data-lucide="compass" class="w-4 h-4 shrink-0"></i> <span class="sidebar-label">Dia a Dia</span>
+        </button>
         <button data-page="settings" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-left text-[var(--text-secondary)]">
           <i data-lucide="settings" class="w-4 h-4 shrink-0"></i> <span class="sidebar-label">Configurações</span>
         </button>
@@ -1025,7 +1028,8 @@
       { id: "ultra", label: "ULTRA Hub", desc: "5 ferramentas exclusivas do plano NEXUS ULTRA" },
       { id: "info", label: "Informações", desc: "Clima GPS, cotações, tradutor e notícias" },
       { id: "oportunidades", label: "Oportunidades", desc: "Empregos, Carros/IPVA/FIPE e Imóveis" },
-      { id: "saude", label: "Saúde", desc: "Água, IMC, treinos, sono e IA (PRO/ULTRA)" }
+      { id: "saude", label: "Saúde", desc: "Água, IMC, treinos, sono e IA (PRO/ULTRA)" },
+      { id: "diaadia", label: "Dia a Dia", desc: "Receitas fáceis e planejador de viagens" }
     ];
 
     function applyModulesVisibility() {
@@ -1226,6 +1230,7 @@
       else if (page === "info") renderInfo(main);
       else if (page === "oportunidades") renderOportunidades(main);
       else if (page === "saude") renderSaude(main);
+      else if (page === "diaadia") renderDiaADia(main);
       else if (page === "settings") renderSettings(main);
       lucide.createIcons();
     }
@@ -1424,7 +1429,7 @@
             <button onclick="exportFinancesCSV()" class="px-3 py-1 rounded-xl border text-[11px] hover:bg-[var(--bg-hover)]">⬇ Exportar CSV</button>
           </div>
           <div class="flex flex-wrap gap-1 bg-[var(--bg-secondary)] p-1 rounded-xl border text-xs">
-            ${[["overview","Visão Geral"],["tx","Transações"],["accounts","Contas"],["cards","Cartões"],["goals","Metas"],["debts","Dívidas"],["ai","IA Financeira"]].map(([id, l]) => `
+            ${[["overview","Visão Geral"],["tx","Transações"],["accounts","Contas"],["cards","Cartões"],["goals","Metas"],["debts","Dívidas"],["invest","📈 Investimentos"],["ai","IA Financeira"]].map(([id, l]) => `
               <button onclick="finTab='${id}';renderPage('finances')" class="tab-btn px-3 py-1.5 rounded-lg ${finTab===id?'active':'text-[var(--text-secondary)]'}">${l}</button>
             `).join("")}
           </div>
@@ -1437,7 +1442,23 @@
         <div id="fin-body"></div>
       `;
       const body = document.getElementById("fin-body");
-      if (finTab === "cards") {
+      if (finTab === "invest") {
+        body.innerHTML = `
+          <div class="card p-6 max-w-xl mx-auto space-y-4">
+            <div>
+              <h3 class="font-bold text-sm">📈 Simulador Simples de Investimentos</h3>
+              <p class="text-[11px] text-[var(--text-secondary)]">Veja quanto seu dinheiro pode render com juros compostos (ex: CDB, Tesouro Selic, Poupança).</p>
+            </div>
+            <div class="grid grid-cols-2 gap-3 text-xs">
+              <label class="space-y-1"><span class="text-[var(--text-secondary)]">Valor inicial (R$)</span><input id="inv-ini" type="number" value="1000" class="input-field w-full" /></label>
+              <label class="space-y-1"><span class="text-[var(--text-secondary)]">Guardar por mês (R$)</span><input id="inv-mes" type="number" value="300" class="input-field w-full" /></label>
+              <label class="space-y-1"><span class="text-[var(--text-secondary)]">Rendimento ao ano (%)</span><input id="inv-tax" type="number" step="0.5" value="10" class="input-field w-full" /></label>
+              <label class="space-y-1"><span class="text-[var(--text-secondary)]">Por quantos anos?</span><input id="inv-ano" type="number" value="5" class="input-field w-full" /></label>
+            </div>
+            <button onclick="calcInvest()" class="btn-primary w-full py-2.5 rounded-xl text-xs font-semibold">Calcular Quanto Vai Render</button>
+            <div id="inv-out" class="hidden p-4 rounded-xl bg-[var(--bg-primary)] border text-center space-y-1 text-xs"></div>
+          </div>`;
+      } else if (finTab === "cards") {
         db.creditCards = db.creditCards || [];
         body.innerHTML = `
           <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -3043,7 +3064,7 @@
             <p class="text-xs text-[var(--text-secondary)]">Acompanhe hidratação, IMC, treinos, sono e tire dúvidas educativas com IA.</p>
           </div>
           <div class="flex flex-wrap gap-1 bg-[var(--bg-secondary)] p-1 rounded-xl border text-xs">
-            ${[["water","💧 Água"],["imc","⚖️ IMC & Calorias"],["log","🏃 Treinos & Sono"],["ai","🤖 IA Saúde"]].map(([id, l]) => `
+            ${[["water","💧 Água"],["imc","⚖️ IMC & Calorias"],["log","🏃 Treinos & Sono"],["plan","💪 Fichas de Treino"],["ai","🤖 IA Saúde"]].map(([id, l]) => `
               <button onclick="saudeTab='${id}';renderPage('saude')" class="tab-btn px-3 py-1.5 rounded-lg ${saudeTab===id?'active':'text-[var(--text-secondary)]'}">${l}</button>
             `).join("")}
           </div>
@@ -3136,6 +3157,19 @@
           db.health.sleepLog.unshift({ hours: parseFloat(document.getElementById("sl-h").value) || 0, quality: document.getElementById("sl-q").value, date: new Date().toISOString() });
           saveDB(); showToast("😴 Sono registrado!"); renderPage("saude");
         };
+      } else if (saudeTab === "plan") {
+        sb.innerHTML = `
+          <div class="card p-6 max-w-xl mx-auto space-y-4">
+            <h3 class="font-bold text-sm">💪 Gerador Simples de Ficha de Treino</h3>
+            <p class="text-xs text-[var(--text-secondary)]">Escolha seu objetivo e a IA monta uma ficha semanal fácil de seguir.</p>
+            <div class="grid grid-cols-2 gap-2 text-xs">
+              <button onclick="genWorkoutPlan('Iniciante em casa sem equipamentos')" class="p-3 rounded-xl border hover:bg-[var(--bg-hover)] text-left font-semibold">🏠 Casa (Iniciante)</button>
+              <button onclick="genWorkoutPlan('Emagrecer e definir')" class="p-3 rounded-xl border hover:bg-[var(--bg-hover)] text-left font-semibold">🔥 Emagrecer</button>
+              <button onclick="genWorkoutPlan('Ganhar massa muscular na academia')" class="p-3 rounded-xl border hover:bg-[var(--bg-hover)] text-left font-semibold">💪 Ganhar Massa</button>
+              <button onclick="genWorkoutPlan('Alongamento e postura para quem fica sentado')" class="p-3 rounded-xl border hover:bg-[var(--bg-hover)] text-left font-semibold">🧘 Postura & Relax</button>
+            </div>
+            <div id="plan-out" class="hidden p-4 rounded-xl bg-[var(--bg-primary)] border text-xs prose-nexus max-h-80 overflow-y-auto"></div>
+          </div>`;
       } else {
         sb.innerHTML = `
           <div class="card p-5 space-y-3">
@@ -3183,6 +3217,94 @@
       out.classList.remove("hidden");
       out.innerHTML = `<p class="text-base font-bold text-emerald-400">IMC: ${imc.toFixed(1)} — ${cls}</p><p class="text-[var(--text-secondary)]">Gasto calórico estimado (manutenção): <strong class="text-[var(--text-primary)]">${tdee} kcal/dia</strong></p>`;
     };
+
+    window.calcInvest = () => {
+      const ini = parseFloat(document.getElementById("inv-ini").value) || 0;
+      const mes = parseFloat(document.getElementById("inv-mes").value) || 0;
+      const taxYr = (parseFloat(document.getElementById("inv-tax").value) || 0) / 100;
+      const years = Math.max(1, parseInt(document.getElementById("inv-ano").value) || 1);
+      const r = Math.pow(1 + taxYr, 1 / 12) - 1;
+      const n = years * 12;
+      let total = ini;
+      for (let i = 0; i < n; i++) total = total * (1 + r) + mes;
+      const invested = ini + mes * n;
+      const profit = total - invested;
+      const out = document.getElementById("inv-out");
+      out.classList.remove("hidden");
+      out.innerHTML = `<p class="text-[var(--text-secondary)]">Total investido: <strong>${fmtBRL(invested)}</strong></p><p class="text-[var(--text-secondary)]">Juros ganhos: <strong class="text-emerald-400">+ ${fmtBRL(profit)}</strong></p><p class="text-base font-bold text-[var(--accent)] pt-1">Valor final: ${fmtBRL(total)}</p>`;
+    };
+    window.genWorkoutPlan = async (goal) => {
+      const out = document.getElementById("plan-out");
+      out.classList.remove("hidden"); out.innerHTML = "Montando ficha semanal...";
+      try {
+        const r = await callGemini({ system: "Você é um educador físico criando fichas simples e fáceis em português brasileiro. Avise brevemente para respeitar os limites do corpo.", prompt: `Monte uma ficha de treino semanal bem simples e fácil de entender para o objetivo: ${goal}.` });
+        out.innerHTML = marked.parse(r);
+      } catch (err) { out.textContent = err.message; }
+    };
+
+    // ====== 8.9 DIA A DIA (RECEITAS & VIAGENS) ======
+    let diaTab = "recipes";
+    function renderDiaADia(main) {
+      main.innerHTML = `
+        <div class="flex flex-wrap justify-between items-center gap-3">
+          <div>
+            <h1 class="text-2xl font-bold">✨ Dia a Dia</h1>
+            <p class="text-xs text-[var(--text-secondary)]">Ferramentas simples para facilitar sua rotina: receitas e viagens.</p>
+          </div>
+          <div class="flex gap-1 bg-[var(--bg-secondary)] p-1 rounded-xl border text-xs">
+            <button onclick="diaTab='recipes';renderPage('diaadia')" class="tab-btn px-3 py-1.5 rounded-lg ${diaTab==='recipes'?'active':'text-[var(--text-secondary)]'}">🍽️ Receitas</button>
+            <button onclick="diaTab='trips';renderPage('diaadia')" class="tab-btn px-3 py-1.5 rounded-lg ${diaTab==='trips'?'active':'text-[var(--text-secondary)]'}">✈️ Viagens</button>
+          </div>
+        </div>
+        <div id="dia-body"></div>
+      `;
+      const dbEl = document.getElementById("dia-body");
+      if (diaTab === "recipes") {
+        dbEl.innerHTML = `
+          <div class="card p-6 max-w-xl mx-auto space-y-4">
+            <h3 class="font-bold text-sm">🍽️ Receita com o que você tem em casa</h3>
+            <p class="text-xs text-[var(--text-secondary)]">Digite os ingredientes que estão na sua geladeira e a IA cria uma receita fácil + lista do que falta.</p>
+            <input id="rec-in" placeholder="Ex: frango, arroz, ovo, tomate..." class="input-field w-full text-xs" />
+            <button id="rec-go" class="btn-primary w-full py-2.5 rounded-xl text-xs font-semibold">🍳 Criar Receita Fácil</button>
+            <div id="rec-out" class="hidden p-4 rounded-xl bg-[var(--bg-primary)] border text-xs prose-nexus max-h-80 overflow-y-auto"></div>
+          </div>`;
+        document.getElementById("rec-go").onclick = async () => {
+          const ing = document.getElementById("rec-in").value.trim();
+          if (!ing) return showToast("Digite pelo menos um ingrediente.");
+          const out = document.getElementById("rec-out");
+          out.classList.remove("hidden"); out.innerHTML = "Preparando receita...";
+          try {
+            const r = await callGemini({ prompt: `Crie 1 receita muito fácil, rápida e gostosa em português brasileiro usando principalmente: ${ing}. Separe em: Ingredientes, Passo a Passo simples e Tempo de preparo.` });
+            out.innerHTML = marked.parse(r);
+          } catch (err) { out.textContent = err.message; }
+        };
+      } else {
+        dbEl.innerHTML = `
+          <div class="card p-6 max-w-xl mx-auto space-y-4">
+            <h3 class="font-bold text-sm">✈️ Planejador Simples de Viagem</h3>
+            <p class="text-xs text-[var(--text-secondary)]">Diga para onde vai e quantos dias — a IA monta seu roteiro e checklist da mala.</p>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
+              <input id="trp-dest" placeholder="Destino (ex: Gramado)" class="input-field sm:col-span-2" />
+              <input id="trp-days" type="number" min="1" max="30" value="3" placeholder="Dias" class="input-field" />
+            </div>
+            <input id="trp-bud" placeholder="Orçamento aproximado (opcional, ex: R$ 1.500)" class="input-field w-full text-xs" />
+            <button id="trp-go" class="btn-primary w-full py-2.5 rounded-xl text-xs font-semibold">🗺️ Montar Roteiro</button>
+            <div id="trp-out" class="hidden p-4 rounded-xl bg-[var(--bg-primary)] border text-xs prose-nexus max-h-80 overflow-y-auto"></div>
+          </div>`;
+        document.getElementById("trp-go").onclick = async () => {
+          const dest = document.getElementById("trp-dest").value.trim();
+          if (!dest) return showToast("Digite o destino da viagem.");
+          const days = document.getElementById("trp-days").value || 3;
+          const bud = document.getElementById("trp-bud").value.trim() || "econômico";
+          const out = document.getElementById("trp-out");
+          out.classList.remove("hidden"); out.innerHTML = "Montando roteiro...";
+          try {
+            const r = await callGemini({ prompt: `Crie um roteiro de viagem simples e prático para ${dest} por ${days} dia(s), orçamento ${bud}. Inclua: o que fazer em cada dia, dica de economia e checklist curto do que levar na mala. Responda em português brasileiro.` });
+            out.innerHTML = marked.parse(r);
+          } catch (err) { out.textContent = err.message; }
+        };
+      }
+    }
 
     // ====== 8. INFORMAÇÕES ======
     async function renderInfo(main) {
