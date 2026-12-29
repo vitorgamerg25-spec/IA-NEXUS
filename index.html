@@ -4025,6 +4025,104 @@
       else if (mode === "count") showToast(`Caracteres: ${el.value.length} • Palavras: ${el.value.trim() ? el.value.trim().split(/\s+/).length : 0}`);
     };
 
+    // ====== NOVIDADES: NOTA RÁPIDA, HUMOR, LEMBRETES, RELATÓRIO & PT/EN ======
+    const _origRenderDashboard = renderDashboard;
+    renderDashboard = function(main) {
+      _origRenderDashboard(main);
+      const isEn = db.lang === "en";
+      db.quickChecks = db.quickChecks || [];
+      db.dailyMood = db.dailyMood || "";
+      const panel = document.createElement("div");
+      panel.className = "grid grid-cols-1 lg:grid-cols-2 gap-5 mt-5";
+      panel.innerHTML = `
+        <div class="card p-5 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="font-bold text-sm">${isEn ? "📝 Quick Notes & Checklist" : "📝 Nota Rápida & Checklist"}</h3>
+            <div class="flex gap-1.5 text-[11px]">
+              <button onclick="openMonthlyReport()" class="px-2.5 py-1 rounded-lg bg-[var(--accent-soft)] text-[var(--accent)] font-semibold">${isEn ? "📊 Report" : "📊 Relatório"}</button>
+              <button onclick="toggleLang()" class="px-2 py-1 rounded-lg border hover:bg-[var(--bg-hover)]">${isEn ? "🇺🇸 EN" : "🇧🇷 PT"}</button>
+            </div>
+          </div>
+          <form id="qn-form" class="flex gap-2">
+            <input id="qn-in" placeholder="${isEn ? "Add quick note or item..." : "Anotar algo rápido ou item..."}" class="input-field flex-1 text-xs" required />
+            <button class="btn-primary px-3.5 py-1.5 rounded-xl text-xs font-semibold">+</button>
+          </form>
+          <div class="space-y-1.5 max-h-40 overflow-y-auto text-xs">
+            ${db.quickChecks.map((it, i) => `
+              <div class="flex items-center justify-between gap-2 p-2 rounded-lg bg-[var(--bg-primary)]/50 border">
+                <label class="flex items-center gap-2 cursor-pointer flex-1 min-w-0">
+                  <input type="checkbox" ${it.done ? "checked" : ""} onchange="db.quickChecks[${i}].done=this.checked;saveDB();if(this.checked&&typeof addXP==='function')addXP(2);renderPage('dashboard')" />
+                  <span class="truncate ${it.done ? 'line-through opacity-50' : ''}">${esc(it.text)}</span>
+                </label>
+                <button onclick="db.quickChecks.splice(${i},1);saveDB();renderPage('dashboard')" class="text-red-400 text-[11px]">✕</button>
+              </div>`).join("") || `<p class="text-[var(--text-secondary)] text-[11px]">${isEn ? "No quick notes yet." : "Nenhuma anotação rápida ainda."}</p>`}
+          </div>
+        </div>
+        <div class="card p-5 space-y-3">
+          <h3 class="font-bold text-sm">${isEn ? "😊 Daily Check-in & Reminders" : "😊 Humor do Dia & Lembretes"}</h3>
+          <div class="flex flex-wrap gap-2 text-lg">
+            ${[["😄","Ótimo"],["🙂","Bem"],["😐","Normal"],["😴","Cansado"],["😣","Estressado"]].map(([em, lbl]) => `
+              <button onclick="db.dailyMood='${em} ${lbl}';saveDB();showToast('${isEn ? "Saved:" : "Humor salvo:"} ${em} ${lbl}');renderPage('dashboard')" class="px-3 py-1.5 rounded-xl border text-xs flex items-center gap-1 ${db.dailyMood===em+' '+lbl?'bg-[var(--accent-soft)] border-[var(--accent)]':'hover:bg-[var(--bg-hover)]'}">${em} <span>${lbl}</span></button>
+            `).join("")}
+          </div>
+          <div class="pt-2 border-t flex flex-wrap gap-2 text-xs">
+            <button onclick="enableWaterReminder()" class="px-3.5 py-2 rounded-xl bg-sky-500/15 text-sky-300 border border-sky-400/30 font-semibold">${isEn ? "🔔 Water Reminder (1h)" : "🔔 Lembrete de Água (1h)"}</button>
+            <button onclick="openMonthlyReport()" class="px-3.5 py-2 rounded-xl border hover:bg-[var(--bg-hover)] font-semibold">${isEn ? "📊 View Monthly Summary" : "📊 Ver Resumo do Mês"}</button>
+          </div>
+        </div>`;
+      main.appendChild(panel);
+      document.getElementById("qn-form").onsubmit = (e) => {
+        e.preventDefault();
+        db.quickChecks.unshift({ text: document.getElementById("qn-in").value.trim(), done: false });
+        saveDB();
+        renderPage("dashboard");
+      };
+    };
+
+    window.toggleLang = () => {
+      db.lang = db.lang === "en" ? "pt" : "en";
+      saveDB();
+      showToast(db.lang === "en" ? "🇺🇸 Language switched to English (partial)" : "🇧🇷 Idioma alterado para Português");
+      renderPage(currentPage);
+    };
+
+    let waterRemTimer = null;
+    window.enableWaterReminder = async () => {
+      if (!("Notification" in window)) return showToast("Seu navegador não suporta notificações.");
+      const perm = await Notification.requestPermission();
+      if (perm !== "granted") return showToast("Permissão de notificação negada.");
+      clearInterval(waterRemTimer);
+      new Notification("💧 NEXUS AI", { body: "Lembrete ativado! Beba um copo d'água agora." });
+      waterRemTimer = setInterval(() => {
+        new Notification("💧 Hora de beber água!", { body: "Mantenha-se hidratado — registre no módulo Saúde." });
+      }, 60 * 60 * 1000);
+      showToast("🔔 Lembrete de água ativado (a cada 1h)!");
+    };
+
+    window.openMonthlyReport = () => {
+      const inc = (db.transactions || []).filter(t => t.type === "income").reduce((s, t) => s + t.amount, 0);
+      const exp = (db.transactions || []).filter(t => t.type === "expense").reduce((s, t) => s + t.amount, 0);
+      const tasksDone = (db.tasks || []).filter(t => t.done).length;
+      const waterMl = db.health?.waterMl || 0;
+      const workouts = (db.health?.workouts || []).length;
+      const xp = db.xp || 0;
+      const lvl = Math.floor(xp / 100) + 1;
+      document.getElementById("preview-title").textContent = "📊 Relatório Geral do Usuário";
+      document.getElementById("preview-body").innerHTML = `
+        <div class="w-full space-y-3 text-xs">
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+            <div class="p-3 rounded-xl border bg-[var(--bg-primary)]/50"><p class="text-[var(--text-secondary)]">Receitas</p><p class="text-base font-bold text-emerald-400">${fmtBRL(inc)}</p></div>
+            <div class="p-3 rounded-xl border bg-[var(--bg-primary)]/50"><p class="text-[var(--text-secondary)]">Despesas</p><p class="text-base font-bold text-rose-400">${fmtBRL(exp)}</p></div>
+            <div class="p-3 rounded-xl border bg-[var(--bg-primary)]/50"><p class="text-[var(--text-secondary)]">Saldo Líquido</p><p class="text-base font-bold text-[var(--accent)]">${fmtBRL(inc - exp)}</p></div>
+            <div class="p-3 rounded-xl border bg-[var(--bg-primary)]/50"><p class="text-[var(--text-secondary)]">Tarefas Concluídas</p><p class="text-base font-bold">${tasksDone}</p></div>
+            <div class="p-3 rounded-xl border bg-[var(--bg-primary)]/50"><p class="text-[var(--text-secondary)]">Água / Treinos</p><p class="text-base font-bold text-sky-400">${waterMl}ml • ${workouts}</p></div>
+            <div class="p-3 rounded-xl border bg-[var(--bg-primary)]/50"><p class="text-[var(--text-secondary)]">Nível & XP</p><p class="text-base font-bold text-amber-400">Nv. ${lvl} (${xp} XP)</p></div>
+          </div>
+          <p class="text-[var(--text-secondary)]">Humor registrado hoje: <strong>${esc(db.dailyMood || "Não informado")}</strong></p>
+        </div>`;
+      document.getElementById("preview-modal").classList.remove("hidden");
+    };
+
     const _origApplyVisuals = applyVisuals;
     applyVisuals = function() {
       _origApplyVisuals();
